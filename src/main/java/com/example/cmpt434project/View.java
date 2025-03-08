@@ -13,7 +13,9 @@ public class View extends StackPane implements Subscriber {
     Canvas canvas;
     GraphicsContext gc;
     Model model;
-    int cellSize = 40;
+    int cellSize = 20;
+
+    Color[] snakeColours = {Color.GREEN, Color.ORANGE, Color.PURPLE, Color.TEAL};
     View(){
         canvas = new Canvas(800, 800);
         gc = canvas.getGraphicsContext2D();
@@ -44,8 +46,11 @@ public class View extends StackPane implements Subscriber {
 
         for (int y = 0; y < grid.length; y++) {
             for (int x = 0; x < grid[y].length; x++) {
-                if (grid[y][x] != 0) { // Snake segment
-                    gc.setFill(Color.GREEN);
+                if (grid[y][x] == -1) { // Draw apple
+                    gc.setFill(Color.RED);
+                    gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize); // Use oval for apple
+                } else if (grid[y][x] != 0) { // Snake segment
+                    gc.setFill(snakeColours[grid[y][x]]);
                     gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
                 } else { // Empty space
                     gc.setStroke(Color.GRAY);

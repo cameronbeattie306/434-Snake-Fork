@@ -14,7 +14,7 @@ public class GameLoop {
     }
 
     public void start(){
-        int timeInterval = 500;
+        int timeInterval = 250;
 
         new Timer().scheduleAtFixedRate(new TimerTask() {
             @Override
