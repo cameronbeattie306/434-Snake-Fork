@@ -1,24 +1,23 @@
 package com.example.cmpt434project;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-
-import javax.swing.plaf.ColorUIResource;
+import javafx.scene.text.Font;
+import javafx.util.Duration;
 
 public class View extends StackPane implements Subscriber {
+    private Model model;
+    private Canvas canvas;
+    private GraphicsContext gc;
+    private boolean gameOverDisplayed = false;
 
-    Canvas canvas;
-    GraphicsContext gc;
-    Model model;
-    int cellSize = 20;
-
-    Color[] snakeColours = {Color.GREEN, Color.ORANGE, Color.PURPLE, Color.TEAL};
-    View(){
-        canvas = new Canvas(800, 800);
-        gc = canvas.getGraphicsContext2D();
+    public View() {
+        this.canvas = new Canvas(800, 800);
+        this.gc = canvas.getGraphicsContext2D();
 
         Platform.runLater(()->{
             canvas.requestFocus();
@@ -27,30 +26,39 @@ public class View extends StackPane implements Subscriber {
         this.getChildren().add(canvas);
     }
 
-    public void setModel(Model model){
-        this.model = model;
+    public void setModel(Model m){
+        this.model = m;
+    }
+
+    @Override
+    public void notified() {
+        if (!model.isGameOver()) {
+            draw();
+        }
+
+        if (model.isGameOver() && !gameOverDisplayed) {
+            gameOverDisplayed = true;
+            showFinalStateThenGameOver();
+        }
     }
 
     public void setupEvents(Controller c){
-        setOnKeyPressed(c::handleKeyPressed);
+        canvas.setOnKeyPressed(c::handleKeyPressed);
     }
 
-    public void notified(){
-        draw();
-    }
+    private void draw() {
+        int[][] grid = model.getGrid();
+        int cellSize = 20;
 
-    public void draw(){
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight()); // Clear canvas
-
-        int[][] grid = model.getGrid(); // Assume you add a `getGrid()` method to `Model`
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         for (int y = 0; y < grid.length; y++) {
             for (int x = 0; x < grid[y].length; x++) {
-                if (grid[y][x] == -1) { // Draw apple
+                if (grid[y][x] > 0) {
+                    gc.setFill(getSnakeColor(grid[y][x]));
+                    gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                } else if (grid[y][x] == -1) {
                     gc.setFill(Color.RED);
-                    gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize); // Use oval for apple
-                } else if (grid[y][x] != 0) { // Snake segment
-                    gc.setFill(snakeColours[grid[y][x]]);
                     gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
                 } else { // Empty space
                     gc.setStroke(Color.GRAY);
@@ -58,5 +66,25 @@ public class View extends StackPane implements Subscriber {
                 }
             }
         }
+    }
+
+    private Color getSnakeColor(int playerNumber) {
+        return switch (playerNumber) {
+            case 1 -> Color.ORANGE;
+            case 2 -> Color.TEAL;
+            default -> Color.GRAY;
+        };
+    }
+
+    private void showFinalStateThenGameOver() {
+        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+        pause.setOnFinished(event -> showGameOver());
+        pause.play();
+    }
+
+    private void showGameOver() {
+        gc.setFill(Color.BLACK);
+        gc.setFont(new Font("Arial", 30));
+        gc.fillText("GAME OVER!", canvas.getWidth() / 2 - 75, canvas.getHeight() / 2);
     }
 }

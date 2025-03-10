@@ -5,9 +5,7 @@ import javafx.scene.input.KeyEvent;
 
 public class Controller {
     Model model;
-    Controller(){
-
-    }
+    Controller(){}
 
     public void setModel(Model model){
         this.model = model;
@@ -59,6 +57,5 @@ public class Controller {
                 }
                 break;
         }
-        System.out.println(model.directions[0].toString());
     }
 }

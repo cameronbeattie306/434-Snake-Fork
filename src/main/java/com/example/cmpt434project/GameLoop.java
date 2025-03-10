@@ -19,7 +19,7 @@ public class GameLoop {
         new Timer().scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run(){
-                model.move(false);
+                model.move();
             }
         }, 0, timeInterval);
     }

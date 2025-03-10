@@ -7,39 +7,38 @@ import java.util.LinkedList;
 import java.util.Random;
 
 public class Model {
-    Subscriber subscriber;
+    private Subscriber subscriber;
+
     enum Directions {
-        LEFT,
-        RIGHT,
-        UP,
-        DOWN
+        LEFT, RIGHT, UP, DOWN
     }
-    Directions[] directions;
-    int numPlayers = 2;
 
-    // representation of gameboard
-    int gameW = 40;
-    int gameH = 40;
+    public Directions[] directions;
+    private boolean[] isAlive;
+    private final int numPlayers = 2;
 
-    int[][] grid = new int[gameW][gameH];
+    // Representation of the game board
+    private final int gameW = 40;
+    private final int gameH = 40;
+    private int[][] grid = new int[gameW][gameH];
 
-    // first index is player, second is sequence of snake segments
     private LinkedList<Point2D>[] snakes;
-
     private HashSet<Point2D> apples = new HashSet<>();
     private Random random = new Random();
 
-
-    Model(){
+    public Model() {
+        isAlive = new boolean[numPlayers];
         directions = new Directions[numPlayers];
         snakes = new LinkedList[numPlayers];
 
-        for(int i = 0; i < numPlayers; i++){
+        for (int i = 0; i < numPlayers; i++) {
             snakes[i] = new LinkedList<>();
+            isAlive[i] = true;
         }
 
+        // Initial positions
         snakes[0].add(new Point2D(0, 0));
-        snakes[1].add(new Point2D(gameW, 0));
+        snakes[1].add(new Point2D(gameW - 1, 0));
         directions[0] = Directions.RIGHT;
         directions[1] = Directions.LEFT;
 
@@ -47,27 +46,27 @@ public class Model {
         updateGrid();
     }
 
-    public void addSubscriber(Subscriber subscriber){
+    public void addSubscriber(Subscriber subscriber) {
         this.subscriber = subscriber;
     }
 
-    public void notifySubs(){
+    public void notifySubs() {
         subscriber.notified();
     }
 
-    public void updateGrid(){
+    public void updateGrid() {
         for (int i = 0; i < gameH; i++) {
             for (int j = 0; j < gameW; j++) {
                 grid[i][j] = 0; // Reset to empty state
             }
         }
 
-        for(int i = 0; i < numPlayers; i++){
-            for(Point2D segment : snakes[i]){
+        for (int i = 0; i < numPlayers; i++) {
+            for (Point2D segment : snakes[i]) {
                 int x = (int) segment.getX();
                 int y = (int) segment.getY();
                 if (x >= 0 && x < grid[0].length && y >= 0 && y < grid.length) {
-                    grid[y][x] = i + 1; // Use the specified character to represent the snake
+                    grid[y][x] = i + 1;
                 }
             }
         }
@@ -75,108 +74,115 @@ public class Model {
         for (Point2D apple : apples) {
             int x = (int) apple.getX();
             int y = (int) apple.getY();
-            grid[y][x] = -1; // Use -1 to represent apples
+            grid[y][x] = -1; // Apple representation
         }
-
-
-        /* for (int[] row : grid) {
-            for (int value : row) {
-                System.out.printf("%4d", value); // Format with spacing
-            }
-            System.out.println(); // New line for next row
-        }
-
-        System.out.println("==========");
-
-         */
     }
 
-    /*
-        Moves in the direction I am moving
-     */
-    public void move(boolean grow) {
+    public boolean isGameOver() {
+        int aliveCount = 0;
+        for (boolean alive : isAlive) {
+            if (alive) aliveCount++;
+        }
+        return aliveCount == 0;
+    }
 
+    public void move() {
+        Point2D[] newHeads = new Point2D[numPlayers];
+        boolean[] growFlags = new boolean[numPlayers];  // Ensure growFlags is reset for each player
+        HashSet<Point2D> occupiedPositions = new HashSet<>();
+        HashSet<Integer> deadSnakes = new HashSet<>();
 
-        for(int i = 0; i < numPlayers; i++){
-            Point2D newHead = snakes[i].getFirst();
-            Point2D movedHead = null;
-
-            switch(directions[i]) {
-                case LEFT:
-                    movedHead = newHead.add(-1, 0);
-                    break;
-                case RIGHT:
-                    movedHead = newHead.add(1, 0);
-                    break;
-                case UP:
-                    movedHead = newHead.add(0, -1);
-                    break;
-                case DOWN:
-                    movedHead = newHead.add(0, 1);
-                    break;
+        // Add all body segments of all snakes (alive or dead) to the occupied positions set
+        for (int i = 0; i < numPlayers; i++) {
+            // Include both alive and dead snakes' body segments
+            for (Point2D segment : snakes[i]) {
+                occupiedPositions.add(segment);
             }
-            if (movedHead != null) {
-                int x = (int) movedHead.getX();
-                int y = (int) movedHead.getY();
-
-                // Check if snake goes out of bounds
-                if (x < 0 || x >= gameW || y < 0 || y >= gameH) {
-                    System.out.println("Game Over! Snake hit the wall.");
-                    return; // Stop movement
-                }
-
-                // Check if snake collides with itself
-                for(int j = 0; j < numPlayers; j++){
-
-                    if (snakes[j].contains(movedHead)) {
-                        if(j == i){
-                            System.out.println("Game Over! Snake hit itself.");
-                        }
-                        else{
-                            System.out.println("Game Over! Snake hit another snake!");
-                        }
-                        updateGrid();
-                        notifySubs();
-                        return;
-                    }
-                }
-
-
-                snakes[i].addFirst(movedHead);
-            }
-            if (apples.contains(movedHead)) {
-                apples.remove(movedHead);
-                grow = true; // Grow the snake
-                spawnApple(); // Spawn a new apple
-            }
-
-            if (!grow) {
-                snakes[i].removeLast();
-            }
-            grow = false;
         }
 
+        // Calculate the new heads' positions and check for collisions
+        for (int i = 0; i < numPlayers; i++) {
+            if (!isAlive[i]) continue;
 
+            // Calculate new head position based on direction
+            Point2D newHead = snakes[i].getFirst();
+            switch (directions[i]) {
+                case LEFT -> newHead = newHead.add(-1, 0);
+                case RIGHT -> newHead = newHead.add(1, 0);
+                case UP -> newHead = newHead.add(0, -1);
+                case DOWN -> newHead = newHead.add(0, 1);
+            }
+            newHeads[i] = newHead;
+        }
+
+        // Check for collisions (wall, self, and snake-to-snake collisions)
+        for (int i = 0; i < numPlayers; i++) {
+            if (!isAlive[i]) continue;
+
+            Point2D movedHead = newHeads[i];
+            int x = (int) movedHead.getX();
+            int y = (int) movedHead.getY();
+
+            // Wall Collision
+            if (x < 0 || x >= gameW || y < 0 || y >= gameH) {
+                deadSnakes.add(i);
+                continue;
+            }
+
+            // Snake Self Collision (head collides with its own body)
+            if (snakes[i].contains(movedHead)) {
+                deadSnakes.add(i);
+                continue;
+            }
+
+            // Snake-to-Snake Collision (head collides with another snake's body)
+            if (occupiedPositions.contains(movedHead)) {
+                deadSnakes.add(i);
+                continue;
+            }
+
+            // If the snake eats an apple
+            if (apples.contains(movedHead)) {
+                apples.remove(movedHead);
+                growFlags[i] = true;  // Only the snake that eats the apple will grow
+                spawnApple();  // Spawn a new apple
+            }
+        }
+
+        // Update snakes and handle death
+        for (int i = 0; i < numPlayers; i++) {
+            if (!isAlive[i]) continue;
+
+            if (deadSnakes.contains(i)) {
+                isAlive[i] = false;
+                continue;
+            }
+
+            // Update snake positions
+            snakes[i].addFirst(newHeads[i]);
+
+            if (!growFlags[i]) {
+                snakes[i].removeLast();
+            }
+        }
         updateGrid();
         notifySubs();
     }
 
-    public int[][] getGrid(){
+
+
+
+
+    public int[][] getGrid() {
         return grid;
     }
 
     private void spawnApple() {
-        int length = 0;
-        for(int i = 0; i < numPlayers; i++){
-            length += snakes[i].size();
-        }
-        if (apples.size() >= gameW * gameH - length) return; // Avoid infinite loop
-
         int x, y;
         do {
             x = random.nextInt(gameW);
             y = random.nextInt(gameH);
-        } while (isOccupied(x, y)); // Ensure apple isn't on the snake
+        } while (isOccupied(x, y));
 
         apples.add(new Point2D(x, y));
     }
@@ -185,8 +191,6 @@ public class Model {
         for (LinkedList<Point2D> snake : snakes) {
             if (snake.contains(new Point2D(x, y))) return true;
         }
-        return apples.contains(new Point2D(x, y)); // Check apples too
+        return apples.contains(new Point2D(x, y));
     }
-
-
 }
