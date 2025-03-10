@@ -126,10 +126,21 @@ public class Model {
                 }
 
                 // Check if snake collides with itself
-                if (snakes[i].contains(movedHead)) {
-                    System.out.println("Game Over! Snake hit itself.");
-                    return;
+                for(int j = 0; j < numPlayers; j++){
+
+                    if (snakes[j].contains(movedHead)) {
+                        if(j == i){
+                            System.out.println("Game Over! Snake hit itself.");
+                        }
+                        else{
+                            System.out.println("Game Over! Snake hit another snake!");
+                        }
+                        updateGrid();
+                        notifySubs();
+                        return;
+                    }
                 }
+
 
                 snakes[i].addFirst(movedHead);
             }
