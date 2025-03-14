@@ -2,8 +2,22 @@ package com.example.cmpt434project;
 
 import javafx.scene.layout.StackPane;
 
+import java.util.List;
+
 public class MainUI extends StackPane {
-    MainUI(){
+    MainUI(String mode, int port, List<Integer> ports){
+
+        if(mode.equals("server")){
+            // setup server
+        }
+        if(mode.equals("client")){
+            // set up client
+        }
+        if(mode.equals("peer")){
+            // setup peer
+        }
+
+
         View view = new View();
         Controller controller = new Controller();
         Model model = new Model();

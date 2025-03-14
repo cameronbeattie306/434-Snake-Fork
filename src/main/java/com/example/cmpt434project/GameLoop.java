@@ -5,9 +5,7 @@ import java.util.TimerTask;
 
 public class GameLoop {
     Model model;
-    GameLoop(){
-
-    }
+    GameLoop(){}
 
     public void setModel(Model model){
         this.model = model;
