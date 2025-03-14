@@ -16,6 +16,7 @@ public class Model {
     public Directions[] directions;
     private boolean[] isAlive;
     private final int numPlayers = 2;
+    public Directions[] lastDirections;
 
     // Representation of the game board
     private final int gameW = 40;
@@ -29,6 +30,7 @@ public class Model {
     public Model() {
         isAlive = new boolean[numPlayers];
         directions = new Directions[numPlayers];
+        lastDirections = new Directions[numPlayers];
         snakes = new LinkedList[numPlayers];
 
         for (int i = 0; i < numPlayers; i++) {
@@ -91,6 +93,10 @@ public class Model {
         boolean[] growFlags = new boolean[numPlayers];  // Ensure growFlags is reset for each player
         HashSet<Point2D> occupiedPositions = new HashSet<>();
         HashSet<Integer> deadSnakes = new HashSet<>();
+
+        for(int i = 0; i < numPlayers; i++){
+            lastDirections[i] = directions[i];
+        }
 
         // Add all body segments of all snakes (alive or dead) to the occupied positions set
         for (int i = 0; i < numPlayers; i++) {
