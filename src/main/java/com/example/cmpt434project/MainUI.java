@@ -6,7 +6,7 @@ import java.util.List;
 
 public class MainUI extends StackPane {
     MainUI(String mode, int port, List<Integer> ports){
-
+        // TODO get sockets
         if(mode.equals("server")){
             // setup server
         }
