@@ -4,71 +4,83 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 public class Controller {
-    Model model;
-    Controller(){}
+    GameStateModel model;
+    private boolean local;
+    Controller(boolean local){
+        this.local = local;
+    }
 
-    public void setModel(Model model){
+    public void setModel(GameStateModel model){
         this.model = model;
     }
 
     public void handleKeyPressed(KeyEvent keyEvent) {
 
         KeyCode key = keyEvent.getCode();
+
         switch (key) {
             case LEFT:
-                if(model.directions[0] != Model.Directions.RIGHT) {
-                    if(model.lastDirections[0] != Model.Directions.RIGHT){
-                        model.directions[0] = (Model.Directions.LEFT);
+                if(model.getDirections()[0] != Direction.RIGHT) {
+                    if(model.getLastDirections()[0] != Direction.RIGHT){
+                        model.setDirection(0, Direction.LEFT);
                     }
                 }
                 break;
             case RIGHT:
-                if(model.directions[0] != Model.Directions.LEFT) {
-                    if(model.lastDirections[0] != Model.Directions.LEFT){
-                        model.directions[0] = (Model.Directions.RIGHT);
+                if(model.getDirections()[0] != Direction.LEFT) {
+                    if(model.getLastDirections()[0] != Direction.LEFT){
+                        model.setDirection(0, Direction.RIGHT);
                     }
                 }
                 break;
             case UP:
-                if(model.directions[0] != Model.Directions.DOWN) {
-                    if(model.lastDirections[0] != Model.Directions.DOWN){
-                        model.directions[0] = (Model.Directions.UP);
+                if(model.getDirections()[0] != Direction.DOWN) {
+                    if(model.getLastDirections()[0] != Direction.DOWN){
+                        model.setDirection(0, Direction.UP);
                     }
                 }
                 break;
             case DOWN:
-                if(model.directions[0] != Model.Directions.UP) {
-                    if(model.lastDirections[0] != Model.Directions.UP){
-                        model.directions[0] = (Model.Directions.DOWN);
+                if(model.getDirections()[0] != Direction.UP) {
+                    if(model.getLastDirections()[0] != Direction.UP){
+                        model.setDirection(0, Direction.DOWN);
                     }
                 }
                 break;
                 /* player 2 */
             case A:
-                if(model.directions[1] != Model.Directions.RIGHT) {
-                    if(model.lastDirections[1] != Model.Directions.RIGHT){
-                        model.directions[1] = (Model.Directions.LEFT);
+                if(local) {
+                    if (model.getDirections()[1] != Direction.RIGHT) {
+                        if (model.getLastDirections()[1] != Direction.RIGHT) {
+                            model.setDirection(1, Direction.LEFT);
+                        }
                     }
                 }
                 break;
             case D:
-                if(model.directions[1] != Model.Directions.LEFT) {
-                    if(model.lastDirections[1] != Model.Directions.LEFT){
-                        model.directions[1] = (Model.Directions.RIGHT);
+                if(local) {
+                    if (model.getDirections()[1] != Direction.LEFT) {
+                        if (model.getLastDirections()[1] != Direction.LEFT) {
+                            model.setDirection(1, Direction.RIGHT);
+                        }
                     }
                 }
                 break;
             case W:
-                if(model.directions[1] != Model.Directions.DOWN) {
-                    if(model.lastDirections[1] != Model.Directions.DOWN){
-                        model.directions[1] = (Model.Directions.UP);
+                if(local) {
+                    if (model.getDirections()[1] != Direction.DOWN) {
+                        if (model.getLastDirections()[1] != Direction.DOWN) {
+                            model.setDirection(1, Direction.UP);
+                        }
                     }
                 }
                 break;
             case S:
-                if(model.directions[1] != Model.Directions.UP) {
-                    if(model.lastDirections[1] != Model.Directions.UP){
-                        model.directions[1] = (Model.Directions.DOWN);
+                if(local){
+                    if (model.getDirections()[1] != Direction.UP) {
+                        if (model.getLastDirections()[1] != Direction.UP) {
+                            model.setDirection(1, Direction.DOWN);
+                        }
                     }
                 }
                 break;

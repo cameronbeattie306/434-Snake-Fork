@@ -29,16 +29,21 @@ public class Main extends Application {
         // if mode == peer, should have port and a list of ports for the number of players
 
         mode = args.get(0);
-        port = Integer.parseInt(args.get(1));
 
-        // getting list of ports
-        for(int i = 2; i < args.size(); i++){
-            ports.add(Integer.parseInt(args.get(i)));
+        if (!mode.equals("local")) {
+            port = Integer.parseInt(args.get(1));
+        }
+
+        if (mode.equals("peer")) {
+            // getting list of ports
+            for(int i = 2; i < args.size(); i++){
+                ports.add(Integer.parseInt(args.get(i)));
+            }
         }
 
         MainUI root = new MainUI(mode, port, ports);
-
         Scene scene = new Scene(root);
+
         stage.setTitle("Snake!!");
         stage.setScene(scene);
 
@@ -57,9 +62,9 @@ public class Main extends Application {
     */
     public static void main(String[] args) {
 
-        if(args.length < 2){
+        if(args.length < 1){
             System.out.println("Usage: Main mode myPort <portsToConnect>");
-            System.out.println("Modes can be 'server', 'client', or 'peer'");
+            System.out.println("Modes can be 'local', 'server', 'client', or 'peer'");
         }
 
         launch(args);

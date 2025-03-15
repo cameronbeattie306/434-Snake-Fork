@@ -10,7 +10,7 @@ import javafx.scene.text.Font;
 import javafx.util.Duration;
 
 public class View extends StackPane implements Subscriber {
-    private Model model;
+    private GameStateModel model;
     private Canvas canvas;
     private GraphicsContext gc;
     private boolean gameOverDisplayed = false;
@@ -26,7 +26,7 @@ public class View extends StackPane implements Subscriber {
         this.getChildren().add(canvas);
     }
 
-    public void setModel(Model m){
+    public void setModel(GameStateModel m){
         this.model = m;
     }
 
