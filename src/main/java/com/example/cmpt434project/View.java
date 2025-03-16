@@ -69,9 +69,13 @@ public class View extends StackPane implements Subscriber {
     }
 
     private Color getSnakeColor(int playerNumber) {
-        return switch (playerNumber) {
+        return switch (playerNumber % 6) {
+            case 0 -> Color.DARKCYAN;
             case 1 -> Color.ORANGE;
             case 2 -> Color.TEAL;
+            case 3 -> Color.PURPLE;
+            case 4 -> Color.YELLOW;
+            case 5 -> Color.MAGENTA;
             default -> Color.GRAY;
         };
     }
