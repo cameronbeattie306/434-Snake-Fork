@@ -4,10 +4,10 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class GameLoop {
-    Model model;
+    LocalModel model;
     GameLoop(){}
 
-    public void setModel(Model model){
+    public void setModel(LocalModel model){
         this.model = model;
     }
 

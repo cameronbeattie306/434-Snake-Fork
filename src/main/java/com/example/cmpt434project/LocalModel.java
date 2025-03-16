@@ -6,17 +6,13 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Random;
 
-public class Model {
+public class LocalModel implements GameStateModel {
     private Subscriber subscriber;
 
-    enum Directions {
-        LEFT, RIGHT, UP, DOWN
-    }
-
-    public Directions[] directions;
+    public Direction[] directions;
     private boolean[] isAlive;
     private final int numPlayers = 2;
-    public Directions[] lastDirections;
+    public Direction[] lastDirections;
 
     // Representation of the game board
     private final int gameW = 40;
@@ -27,10 +23,10 @@ public class Model {
     private HashSet<Point2D> apples = new HashSet<>();
     private Random random = new Random();
 
-    public Model() {
+    public LocalModel() {
         isAlive = new boolean[numPlayers];
-        directions = new Directions[numPlayers];
-        lastDirections = new Directions[numPlayers];
+        directions = new Direction[numPlayers];
+        lastDirections = new Direction[numPlayers];
         snakes = new LinkedList[numPlayers];
 
         for (int i = 0; i < numPlayers; i++) {
@@ -41,19 +37,40 @@ public class Model {
         // Initial positions
         snakes[0].add(new Point2D(0, 0));
         snakes[1].add(new Point2D(gameW - 1, 0));
-        directions[0] = Directions.RIGHT;
-        directions[1] = Directions.LEFT;
+        directions[0] = Direction.RIGHT;
+        directions[1] = Direction.LEFT;
 
         spawnApple();
         updateGrid();
     }
 
-    public void addSubscriber(Subscriber subscriber) {
+    @Override
+    public void setSubscriber(Subscriber subscriber) {
         this.subscriber = subscriber;
     }
 
     public void notifySubs() {
         subscriber.notified();
+    }
+
+    @Override
+    public Direction[] getDirections() {
+        return directions;
+    }
+
+    @Override
+    public Direction[] getLastDirections() {
+        return lastDirections;
+    }
+
+    @Override
+    public void setDirection(int index, Direction d) {
+        directions[index] = d;
+    }
+
+    @Override
+    public void setLastDirection(int index, Direction d) {
+        lastDirections[index] = d;
     }
 
     public void updateGrid() {

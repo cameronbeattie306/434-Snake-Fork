@@ -10,7 +10,7 @@ import javafx.scene.text.Font;
 import javafx.util.Duration;
 
 public class View extends StackPane implements Subscriber {
-    private Model model;
+    private GameStateModel model;
     private Canvas canvas;
     private GraphicsContext gc;
     private boolean gameOverDisplayed = false;
@@ -26,7 +26,7 @@ public class View extends StackPane implements Subscriber {
         this.getChildren().add(canvas);
     }
 
-    public void setModel(Model m){
+    public void setModel(GameStateModel m){
         this.model = m;
     }
 
@@ -69,9 +69,13 @@ public class View extends StackPane implements Subscriber {
     }
 
     private Color getSnakeColor(int playerNumber) {
-        return switch (playerNumber) {
+        return switch (playerNumber % 6) {
+            case 0 -> Color.DARKCYAN;
             case 1 -> Color.ORANGE;
             case 2 -> Color.TEAL;
+            case 3 -> Color.PURPLE;
+            case 4 -> Color.YELLOW;
+            case 5 -> Color.MAGENTA;
             default -> Color.GRAY;
         };
     }
