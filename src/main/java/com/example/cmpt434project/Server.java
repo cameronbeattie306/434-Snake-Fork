@@ -18,6 +18,7 @@ public class Server {
 
     /* maps port to direction */
     HashMap<Integer, Direction> directions;
+    HashMap<Integer, InetAddress> ips;
 
     int[][] gameBoard;
     private HashMap<Integer, LinkedList<Point2D>> snakes;
@@ -38,6 +39,7 @@ public class Server {
         apples = new HashSet<>();
         random = new Random();
         isAlive = new HashMap<>();
+        ips = new HashMap<>();
 
         spawnApple();
     }
@@ -180,7 +182,7 @@ public class Server {
         for(Map.Entry<Integer, Direction> entry : directions.entrySet()){
 
             try {
-                DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ip, entry.getKey());
+                DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
                 socket.send(send);
 
 //                System.out.println("");
@@ -224,6 +226,7 @@ public class Server {
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
                         snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
+                        ips.put(receivePacket.getPort(), receivePacket.getAddress());
                     }
                     directions.put(receivePacket.getPort(), direction);
 

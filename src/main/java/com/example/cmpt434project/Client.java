@@ -1,12 +1,9 @@
 package com.example.cmpt434project;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
-import java.util.stream.IntStream;
 
 public class Client implements GameStateModel{
 
@@ -32,19 +29,19 @@ public class Client implements GameStateModel{
 
     Subscriber subscriber;
 
-    public Client(int port, int serverPort){
+    public Client(int port, String ip, int serverPort){
         this.port = port;
         this.serverPort = serverPort;
 
         direction = Direction.RIGHT;
 
-        setupSockets();
+        setupSockets(ip);
     }
 
-    private void setupSockets(){
+    private void setupSockets(String stringIP){
         try {
             mysocket = new DatagramSocket(port);
-            ip = InetAddress.getLocalHost();
+            ip = InetAddress.getByName(stringIP);
             buf = new byte[1024];
 
             System.out.println("Client socket done");

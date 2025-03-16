@@ -5,7 +5,7 @@ import javafx.scene.layout.StackPane;
 import java.util.List;
 
 public class MainUI extends StackPane {
-    MainUI(String mode, int port, List<Integer> ports){
+    MainUI(String mode, String ip, int port, List<Integer> ports){
         // TODO get sockets
         if(mode.equals("server")){
             // setup server
@@ -14,7 +14,7 @@ public class MainUI extends StackPane {
         }
         if(mode.equals("client")){
             // set up client
-            Client client = new Client(port, ports.get(0));
+            Client client = new Client(port, ip, ports.get(0));
             View view = new View();
             Controller controller = new Controller(false);
             view.setModel(client);
