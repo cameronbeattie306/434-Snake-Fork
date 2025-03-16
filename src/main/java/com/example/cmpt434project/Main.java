@@ -34,7 +34,7 @@ public class Main extends Application {
             port = Integer.parseInt(args.get(1));
         }
 
-        if (mode.equals("peer")) {
+        if (mode.equals("peer") || mode.equals("client")) {
             // getting list of ports
             for(int i = 2; i < args.size(); i++){
                 ports.add(Integer.parseInt(args.get(i)));

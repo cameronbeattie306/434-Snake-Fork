@@ -3,13 +3,14 @@ package com.example.cmpt434project;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.HashMap;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.util.*;
 
 public class Server {
     // needs state, direction buffer for each snake
     DatagramSocket socket;
+    InetAddress ip;
     int port;
 
     /* maps port to direction */
@@ -19,7 +20,11 @@ public class Server {
 
     Server(int port){
         this.port = port;
-
+        try {
+            ip = InetAddress.getLocalHost();
+        }catch(Exception e){
+            System.out.println("Could not get local host " + e);
+        }
         gameBoard = new int[40][40];
         directions = new HashMap<>();
     }
@@ -31,7 +36,28 @@ public class Server {
 
     // sends game state to clients
     public void updatePositions(){
+        /* need to send byte array of grid to each port */
+        byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4];
 
+        ByteBuffer buffer = ByteBuffer.wrap(sendBytes);
+        for (int[] row : gameBoard) {
+            for (int value : row) {
+                buffer.putInt(value);
+            }
+        }
+
+        for(Map.Entry<Integer, Direction> entry : directions.entrySet()){
+            System.out.println("port: " + entry.getKey());
+            System.out.println("direction: " + entry.getValue().toString());
+
+            try {
+                DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ip, entry.getKey());
+                socket.send(send);
+                System.out.println("SENT " + new String(sendBytes));
+            } catch(Exception e){
+                System.out.println("Exception thrown when sending direction " + e);
+            }
+        }
     }
 
     private void startSocket(int port){
@@ -48,7 +74,6 @@ public class Server {
                 socket.receive(receivePacket);
 
                 String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
-                System.out.println("Received: " + message + " from " + receivePacket.getPort());
 
                 try{
                     Direction direction = Direction.valueOf(message);
@@ -80,6 +105,5 @@ public class Server {
         new Thread(()->startSocket(port)).start();
 
         new Thread(()->runGameClock()).start();
-
     }
 }

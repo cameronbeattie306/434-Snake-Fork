@@ -1,8 +1,12 @@
 package com.example.cmpt434project;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.util.stream.IntStream;
 
 public class Client implements GameStateModel{
 
@@ -19,7 +23,6 @@ public class Client implements GameStateModel{
     InetAddress ip;
     byte buf[]; // what we send through
 
-    DatagramSocket serverSocket;
     DatagramPacket receivePacket = null;
     byte[] receive; // game board we receive
 
@@ -27,9 +30,13 @@ public class Client implements GameStateModel{
     private final int gameH = 40;
     private int[][] grid = new int[gameW][gameH];
 
+    Subscriber subscriber;
+
     public Client(int port, int serverPort){
         this.port = port;
         this.serverPort = serverPort;
+
+        direction = Direction.RIGHT;
 
         setupSockets();
     }
@@ -40,12 +47,15 @@ public class Client implements GameStateModel{
             ip = InetAddress.getLocalHost();
             buf = new byte[1024];
 
-            serverSocket = new DatagramSocket(serverPort);
+            System.out.println("Client socket done");
             receive = new byte[gameH*gameW*4];
+
+            System.out.println("Server socket done");
         } catch(Exception e){
             System.out.println("Exception thrown " + e.toString());
         }
     }
+
 
     /* Receives from server in a loop and updates the game board */
     private void receiveFromServer(){
@@ -57,21 +67,33 @@ public class Client implements GameStateModel{
                 System.out.println("Received from server");
 
                 updateGameBoard();
+                notifySubs();
             } catch (Exception e){
                 System.out.println("Error while receiving " + e);
             }
         }
     }
 
-    void updateGameBoard(){
-        // every byte is an int representing a port for who a cell belongs to.
+    void updateGameBoard() {
+        int rows = grid.length;
+        int cols = grid[0].length;
 
+        ByteBuffer buffer = ByteBuffer.wrap(receive);
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (buffer.remaining() >= 4) {
+                    // Read 4 bytes and convert to int
+                    int value = buffer.getInt();
+                    grid[i][j] = value;
+                }
+            }
+        }
     }
 
 
-    private void updateDirection(Direction direction){
-        this.direction = direction;
 
+    private void tellServer(){
         // send to server
         buf = direction.toString().getBytes();
 
@@ -81,6 +103,8 @@ public class Client implements GameStateModel{
         } catch(Exception e){
             System.out.println("Exception thrown when sending direction " + e);
         }
+
+        System.out.println("SENT");
     }
 
     @Override
@@ -90,12 +114,12 @@ public class Client implements GameStateModel{
 
     @Override
     public int[][] getGrid() {
-        return new int[0][0];
+        return grid;
     }
 
     @Override
     public void addSubscriber(Subscriber s) {
-
+        this.subscriber = s;
     }
 
     @Override
@@ -115,10 +139,19 @@ public class Client implements GameStateModel{
     @Override
     public void setDirection(int index, Direction d) {
         direction = d;
+
+        tellServer();
     }
 
     @Override
     public void setLastDirection(int index, Direction d) {
         lastDirection = d;
+    }
+
+    public void start(){
+        new Thread(this::receiveFromServer).start();
+
+        // send initial position? and direction?
+        tellServer();
     }
 }

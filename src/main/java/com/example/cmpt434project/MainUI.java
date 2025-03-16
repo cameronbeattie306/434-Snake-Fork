@@ -21,6 +21,9 @@ public class MainUI extends StackPane {
 
             controller.setModel(client);
 
+            client.start();
+
+            this.getChildren().add(view);
         }
         if(mode.equals("peer")){
             // setup peer
