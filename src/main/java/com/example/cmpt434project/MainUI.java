@@ -20,9 +20,11 @@ public class MainUI extends StackPane {
             view.setModel(client);
 
             controller.setModel(client);
+            client.setSubscriber(view);
 
             client.start();
 
+            view.setupEvents(controller);
             this.getChildren().add(view);
         }
         if(mode.equals("peer")){
@@ -43,7 +45,7 @@ public class MainUI extends StackPane {
             view.setModel(model);
             view.setupEvents(controller);
 
-            model.addSubscriber(view);
+            model.setSubscriber(view);
 
             model.notifySubs();
 

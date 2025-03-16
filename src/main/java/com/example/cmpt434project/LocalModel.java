@@ -44,7 +44,8 @@ public class LocalModel implements GameStateModel {
         updateGrid();
     }
 
-    public void addSubscriber(Subscriber subscriber) {
+    @Override
+    public void setSubscriber(Subscriber subscriber) {
         this.subscriber = subscriber;
     }
 

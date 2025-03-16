@@ -64,10 +64,9 @@ public class Client implements GameStateModel{
                 receivePacket = new DatagramPacket(receive, receive.length);
                 mysocket.receive(receivePacket);
 
-                System.out.println("Received from server");
-
                 updateGameBoard();
                 notifySubs();
+                lastDirection = direction;
             } catch (Exception e){
                 System.out.println("Error while receiving " + e);
             }
@@ -89,6 +88,19 @@ public class Client implements GameStateModel{
                 }
             }
         }
+
+
+//        System.out.println("");
+//        System.out.println("");
+//        System.out.println("");
+//        System.out.println("");
+
+//        for(int y = 0; y < grid.length; y++){
+//            for(int x = 0; x < grid[0].length; x++){
+//                System.out.print(grid[y][x] + " ");
+//            }
+//            System.out.println("");
+//        }
     }
 
 
@@ -118,13 +130,8 @@ public class Client implements GameStateModel{
     }
 
     @Override
-    public void addSubscriber(Subscriber s) {
-        this.subscriber = s;
-    }
-
-    @Override
     public void notifySubs() {
-
+        subscriber.notified();
     }
 
     public Direction[] getDirections() {
@@ -139,6 +146,7 @@ public class Client implements GameStateModel{
     @Override
     public void setDirection(int index, Direction d) {
         direction = d;
+        System.out.println("NEW DIRECTION");
 
         tellServer();
     }
@@ -146,6 +154,11 @@ public class Client implements GameStateModel{
     @Override
     public void setLastDirection(int index, Direction d) {
         lastDirection = d;
+    }
+
+    @Override
+    public void setSubscriber(Subscriber subscriber) {
+        this.subscriber = subscriber;
     }
 
     public void start(){
