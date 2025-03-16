@@ -25,6 +25,7 @@ public class Server {
     private HashSet<Point2D> apples = new HashSet<>();
     private Random random;
     private HashMap<Integer, Boolean> isAlive;
+    private HashMap<Integer, Boolean> shouldRespawn;
 
     Server(int port){
         this.port = port;
@@ -40,13 +41,9 @@ public class Server {
         random = new Random();
         isAlive = new HashMap<>();
         ips = new HashMap<>();
+        shouldRespawn = new HashMap<>();
 
         spawnApple();
-    }
-
-    // uses directions to modify the gamestate
-    public void handleMove(){
-        
     }
 
     public void updateGrid() {
@@ -117,7 +114,7 @@ public class Server {
 
             // Wall Collision
             if (x < 0 || x >= gameBoard[0].length || y < 0 || y >= gameBoard.length) {
-                deadSnakes.add(i);
+                deadSnakes.add(entry.getKey());
                 continue;
             }
 
@@ -148,7 +145,8 @@ public class Server {
             if (!isAlive.get(entry.getKey())) continue;
 
             if (deadSnakes.contains(entry.getKey())) {
-                isAlive.put(entry.getKey(), false);
+                isAlive.put(entry.getKey(), Boolean.FALSE);
+                shouldRespawn.put(entry.getKey(), Boolean.TRUE);
                 continue;
             }
 
@@ -185,19 +183,6 @@ public class Server {
                 DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
                 socket.send(send);
 
-//                System.out.println("");
-//                System.out.println("");
-//                System.out.println("");
-//                System.out.println("");
-//
-//                for(int y = 0; y < gameBoard.length; y++){
-//                    for(int x = 0; x < gameBoard[0].length; x++){
-//                        System.out.print(gameBoard[y][x] + " ");
-//                    }
-//                    System.out.println("");
-//                }
-
-
             } catch(Exception e){
                 System.out.println("Exception thrown when sending direction " + e);
             }
@@ -218,20 +203,29 @@ public class Server {
                 socket.receive(receivePacket);
 
                 String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
-
+                System.out.println("RECEIVED");
                 try{
                     Direction direction = Direction.valueOf(message);
-                    if(!directions.containsKey(receivePacket.getPort())){
+                    if(!directions.containsKey(receivePacket.getPort())) {
                         // new client
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
                         snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
                         ips.put(receivePacket.getPort(), receivePacket.getAddress());
+                        shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
                     }
-                    directions.put(receivePacket.getPort(), direction);
 
-                    // need to give a starting position
-                    
+
+                    if(shouldRespawn.get(receivePacket.getPort())) {
+                        // dead but gave input... RESPAWN >:)
+                        System.out.println("RESPAWN\n");
+                        isAlive.put(receivePacket.getPort(), Boolean.TRUE);
+                        snakes.put(receivePacket.getPort(), new LinkedList<>());
+                        snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
+                        shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
+                    }
+
+                    directions.put(receivePacket.getPort(), direction);
                 } catch(Exception e){
                     System.out.println("Exception thrown when getting direction" + e.toString());
                 }
