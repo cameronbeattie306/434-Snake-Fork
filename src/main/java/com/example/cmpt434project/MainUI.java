@@ -28,6 +28,28 @@ public class MainUI extends StackPane {
             this.getChildren().add(view);
         }
         if(mode.equals("peer")){
+            Peer peer = new Peer(port, ip, ports);
+            peer.start();
+
+            View view = new View();
+            Controller controller = new Controller(true);
+            LocalModel model = new LocalModel();
+            GameLoop gameLoop = new GameLoop();
+
+            gameLoop.setModel(model);
+            controller.setModel(model);
+
+            view.setModel(model);
+            view.setupEvents(controller);
+            model.setSubscriber(view);
+
+            model.notifySubs();
+
+            gameLoop.start();
+
+            controller.setDirectionUpdates(direction -> peer.sendUpdate(direction));
+
+            this.getChildren().add(view);
             // setup peer
         }
 
