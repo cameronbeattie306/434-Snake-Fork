@@ -5,74 +5,86 @@ import javafx.scene.layout.StackPane;
 import java.util.List;
 
 public class MainUI extends StackPane {
-    MainUI(String mode, String ip, int port, List<Integer> ports){
+    MainUI(String mode, List<String> ips, List<Integer> ports){
         // TODO get sockets
-        if(mode.equals("server")){
-            // setup server
-            Server server = new Server(port);
-            server.start();
-        }
-        if(mode.equals("client")){
-            // set up client
-            Client client = new Client(port, ip, ports.get(0));
-            View view = new View();
-            Controller controller = new Controller(false);
-            view.setModel(client);
+        View view;
+        Controller controller;
+        LocalModel model;
+        GameLoop gameLoop;
 
-            controller.setModel(client);
-            client.setSubscriber(view);
 
-            client.start();
+        switch(mode){
+            case "server":
+                // setup server
+                Server server = new Server(ports.getFirst());
+                server.start();
+                break;
+            case "client":
+                // set up client
+                Client client = new Client(ports.getFirst(), ips.getFirst(), ports.get(1));
+                view = new View();
+                controller = new Controller(false);
+                view.setModel(client);
 
-            view.setupEvents(controller);
-            this.getChildren().add(view);
-        }
-        if(mode.equals("peer")){
-            Peer peer = new Peer(port, ip, ports);
-            peer.start();
+                controller.setModel(client);
+                client.setSubscriber(view);
 
-            View view = new View();
-            Controller controller = new Controller(true);
-            LocalModel model = new LocalModel();
-            GameLoop gameLoop = new GameLoop();
+                client.start();
 
-            gameLoop.setModel(model);
-            controller.setModel(model);
+                view.setupEvents(controller);
+                this.getChildren().add(view);
 
-            view.setModel(model);
-            view.setupEvents(controller);
-            model.setSubscriber(view);
+                break;
+            case "peer":
+                Peer peer = new Peer(ports.getFirst(), ips, ports);
+                peer.start();
 
-            model.notifySubs();
+                view = new View();
+                controller = new Controller(true);
+                model = new LocalModel();
+                gameLoop = new GameLoop();
 
-            gameLoop.start();
+                gameLoop.setModel(model);
+                controller.setModel(model);
 
-            controller.setDirectionUpdates(direction -> peer.sendUpdate(direction));
+                view.setModel(model);
+                view.setupEvents(controller);
+                model.setSubscriber(view);
 
-            this.getChildren().add(view);
-            // setup peer
-        }
+                model.notifySubs();
 
-        if(mode.equals("local")){
-            // set up to play locally
+                gameLoop.start();
 
-            View view = new View();
-            Controller controller = new Controller(true);
-            LocalModel model = new LocalModel();
-            GameLoop gameLoop = new GameLoop();
+                controller.setDirectionUpdates(peer::sendUpdate);
 
-            gameLoop.setModel(model);
-            controller.setModel(model);
+                this.getChildren().add(view);
+                // setup peer
+                break;
+            case "local":
+                // set up to play locally
 
-            view.setModel(model);
-            view.setupEvents(controller);
+                view = new View();
+                controller = new Controller(true);
+                model = new LocalModel();
+                gameLoop = new GameLoop();
 
-            model.setSubscriber(view);
+                gameLoop.setModel(model);
+                controller.setModel(model);
 
-            model.notifySubs();
+                view.setModel(model);
+                view.setupEvents(controller);
 
-            gameLoop.start();
-            this.getChildren().add(view);
+                model.setSubscriber(view);
+
+                model.notifySubs();
+
+                gameLoop.start();
+                this.getChildren().add(view);
+                break;
+            default:
+                System.out.println("Mode not available");
+                System.exit(1);
+                break;
         }
     }
 }

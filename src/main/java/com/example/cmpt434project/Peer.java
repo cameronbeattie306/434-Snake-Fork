@@ -15,6 +15,7 @@ public class Peer {
 
     private List<Integer> peers;
     private String ip;
+    private List<String> ips;
     private boolean active = true;
     int[][] gameBoard;
 
@@ -25,8 +26,8 @@ public class Peer {
 
     private Random random;
 
-    public Peer(int port, String ip, List<Integer> peers ){
-
+    public Peer(int port, List<String> ips, List<Integer> peers ){
+        // TODO: need to use a list of ips to send to other devices
         try {
             this.socket = new DatagramSocket(port);
         } catch (SocketException e) {
@@ -34,7 +35,7 @@ public class Peer {
         }
 
         this.port = port;
-        this.ip = ip;
+        this.ips = ips;
         this.peers = peers;
         directions = new HashMap<>();
         snakes = new HashMap<>();
@@ -55,9 +56,10 @@ public class Peer {
         bb.putInt(d.ordinal());
         byte[] directions = bb.array();
 
+        int i = 0;
         for(int peerPorts : peers) {
             try {
-                DatagramPacket packet = new DatagramPacket(directions, directions.length, InetAddress.getByName(ip), peerPorts);
+                DatagramPacket packet = new DatagramPacket(directions, directions.length, InetAddress.getByName(ips.get(i)), peerPorts);
                 socket.send(packet);
                 System.out.println("Direction " + directions + "to: " + peerPorts);
 
@@ -66,6 +68,7 @@ public class Peer {
             } catch (IOException e) { //Keeps erroring if I dont have it
                 System.out.println("Packet Sending Failed " + e);
             }
+            i++;
         }
 
     }

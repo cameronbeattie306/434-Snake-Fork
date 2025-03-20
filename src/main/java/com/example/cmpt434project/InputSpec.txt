@@ -1,0 +1,17 @@
+Server
+    Usage: 'server' port
+
+Client
+    Usage: 'client' port ipToConnect portToConnect
+
+Local
+    Usage: 'local'
+
+Peer
+    Usage: 'peer' port ipToConnect1 portToConnect1 ipToConnect2 portToConnect2...
+
+Host
+    Usage 'host' port
+
+Guest
+    Usage: 'guest' port ipToConnect portToConnect

@@ -18,9 +18,8 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        String ip = null;
-        int port = 0;
         List<Integer> ports = new ArrayList<>();
+        List<String> ips = new ArrayList<>();
         List<String> args = getParameters().getRaw();
 
         // TODO: input checking
@@ -30,19 +29,42 @@ public class Main extends Application {
 
         String mode = args.get(0);
 
-        if (!mode.equals("local")) {
-            port = Integer.parseInt(args.get(1));
+        switch(mode){
+            case "peer":
+                for(int i = 1; i < args.size(); i++){
+                    if(i % 2 == 0){
+                        ips.add(args.get(i));
+                    }
+                    else{
+                        ports.add(Integer.parseInt(args.get(i)));
+                    }
+                }
+                break;
+            case "client":
+                // my port
+                ports.add(Integer.parseInt(args.get(1)));
+
+                // ip to connect
+                ips.add(args.get(2));
+
+                // port to connect
+                ports.add(Integer.parseInt(args.get(3)));
+                break;
+            case "server":
+                ports.add(Integer.parseInt(args.get(1)));
+                break;
+            case "host":
+                break;
+            case "guest":
+                break;
+            default:
+                System.out.println("Pick a mode");
+                System.exit(1);
+                break;
         }
 
-        if (mode.equals("peer") || mode.equals("client")) {
-            ip = args.get(2);
-            // getting list of ports
-            for(int i = 3; i < args.size(); i++){
-                ports.add(Integer.parseInt(args.get(i)));
-            }
-        }
 
-        MainUI root = new MainUI(mode, ip, port, ports);
+        MainUI root = new MainUI(mode, ips, ports);
         Scene scene = new Scene(root);
 
         stage.setTitle("Snake!!");
