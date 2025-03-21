@@ -12,16 +12,15 @@ public class MainUI extends StackPane {
         LocalModel model;
         GameLoop gameLoop;
 
-
         switch(mode){
             case "server":
                 // setup server
-                Server server = new Server(ports.getFirst());
+                Server server = new Server(ports.get(0));
                 server.start();
                 break;
             case "client":
                 // set up client
-                Client client = new Client(ports.getFirst(), ips.getFirst(), ports.get(1));
+                Client client = new Client(ports.get(0), ips.get(0), ports.get(1));
                 view = new View();
                 controller = new Controller(false);
                 view.setModel(client);
@@ -36,7 +35,7 @@ public class MainUI extends StackPane {
 
                 break;
             case "peer":
-                Peer peer = new Peer(ports.getFirst(), ips, ports);
+                Peer peer = new Peer(ports.get(0), ips, ports.subList(1, ports.size()));
                 peer.start();
 
                 view = new View();
