@@ -18,7 +18,7 @@ public class MainUI extends StackPane {
                 Server server = new Server(ports.get(0));
                 server.start();
                 break;
-            case "client":
+            case "client", "guest":
                 // set up client
                 Client client = new Client(ports.get(0), ips.get(0), ports.get(1));
                 view = new View();
@@ -58,6 +58,24 @@ public class MainUI extends StackPane {
 
                 this.getChildren().add(view);
                 // setup peer
+                break;
+            case "host":
+                // client but with server functionality
+                Host host = new Host(ports.get(0));
+                view = new View();
+                view.setModel(host);
+
+                controller = new Controller(false);
+
+                controller.setModel(host);
+                host.setSubscriber(view);
+
+                host.start();
+                host.notifySubs();
+
+                view.setupEvents(controller);
+                this.getChildren().add(view);
+
                 break;
             case "local":
                 // set up to play locally

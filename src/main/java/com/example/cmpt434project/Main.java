@@ -40,7 +40,7 @@ public class Main extends Application {
                     }
                 }
                 break;
-            case "client":
+            case "client", "guest":
                 // my port
                 ports.add(Integer.parseInt(args.get(1)));
 
@@ -50,12 +50,8 @@ public class Main extends Application {
                 // port to connect
                 ports.add(Integer.parseInt(args.get(3)));
                 break;
-            case "server":
+            case "server", "host":
                 ports.add(Integer.parseInt(args.get(1)));
-                break;
-            case "host":
-                break;
-            case "guest":
                 break;
             default:
                 System.out.println("Pick a mode");

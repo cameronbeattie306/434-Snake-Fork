@@ -7,7 +7,6 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
-import java.security.spec.RSAOtherPrimeInfo;
 import java.util.*;
 
 public class Server {
@@ -21,11 +20,11 @@ public class Server {
     HashMap<Integer, InetAddress> ips;
 
     int[][] gameBoard;
-    private HashMap<Integer, LinkedList<Point2D>> snakes;
-    private HashSet<Point2D> apples = new HashSet<>();
-    private Random random;
-    private HashMap<Integer, Boolean> isAlive;
-    private HashMap<Integer, Boolean> shouldRespawn;
+    protected HashMap<Integer, LinkedList<Point2D>> snakes;
+    protected HashSet<Point2D> apples = new HashSet<>();
+    protected Random random;
+    protected HashMap<Integer, Boolean> isAlive;
+    protected HashMap<Integer, Boolean> shouldRespawn;
 
     Server(int port){
         this.port = port;
@@ -189,14 +188,13 @@ public class Server {
         }
     }
 
-    private void startSocket(int port){
+    protected void startSocket(int port){
         try{
             byte[] receive = new byte[1024];
 
             socket = new DatagramSocket(port);
 
             System.out.println("Server listening on port " + port);
-
 
             while (true) {
                 DatagramPacket receivePacket = new DatagramPacket(receive, receive.length);
@@ -236,14 +234,14 @@ public class Server {
         }
     }
 
-    private boolean isOccupied(int x, int y) {
+    protected boolean isOccupied(int x, int y) {
         for (LinkedList<Point2D> snake : snakes.values()) {
             if (snake.contains(new Point2D(x, y))) return true;
         }
         return apples.contains(new Point2D(x, y));
     }
 
-    private void spawnApple() {
+    protected void spawnApple() {
         int x, y;
         do {
             x = random.nextInt(gameBoard[0].length);
@@ -253,7 +251,7 @@ public class Server {
         apples.add(new Point2D(x, y));
     }
 
-    private void runGameClock(){
+    protected void runGameClock(){
         int timeInterval = 250;
         new Timer().scheduleAtFixedRate(new TimerTask() {
             @Override
@@ -266,6 +264,6 @@ public class Server {
 
     public void start(){
         new Thread(()->startSocket(port)).start();
-        new Thread(()->runGameClock()).start();
+        new Thread(this::runGameClock).start();
     }
 }
