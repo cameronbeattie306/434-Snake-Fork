@@ -1,5 +1,6 @@
 package com.example.cmpt434project;
 
+import javafx.application.Platform;
 import javafx.geometry.Point2D;
 
 import java.net.DatagramPacket;
@@ -75,8 +76,9 @@ public class Host extends Server implements GameStateModel {
     }
 
     @Override
-    public void notifySubs() {
-        subscriber.notified();
+    public void notifySubs()
+    {
+        Platform.runLater(() -> subscriber.notified());
     }
 
     @Override
