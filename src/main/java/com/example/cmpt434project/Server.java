@@ -200,6 +200,17 @@ public class Server {
                 DatagramPacket receivePacket = new DatagramPacket(receive, receive.length);
                 socket.receive(receivePacket);
 
+                ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
+                int getdirection = bb.getInt();
+                long timer = bb.getLong();
+                Direction direction1 = Direction.values()[getdirection];
+
+                ByteBuffer ack = ByteBuffer.allocate(8);
+                ack.putLong(timer);
+                byte[] ackbytes = ack.array();
+                DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                socket.send(ackPacket);
+
                 String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
                 System.out.println("RECEIVED");
                 try{

@@ -54,6 +54,7 @@ public class Peer {
 
         new Thread(()->listenUpdate()).start();
         new Thread(()->runGameClock()).start();
+        new Thread(()->listenUpdate()).start();
     }
 
     public void sendUpdate(Direction d){

@@ -1,11 +1,12 @@
 package com.example.cmpt434project;
 
+import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 
-public class Client implements GameStateModel{
+public class Client implements GameStateModel {
 
     // needs its own direction
     // needs its own understanding of the game
@@ -29,7 +30,7 @@ public class Client implements GameStateModel{
 
     Subscriber subscriber;
 
-    public Client(int port, String ip, int serverPort){
+    public Client(int port, String ip, int serverPort) {
         this.port = port;
         this.serverPort = serverPort;
 
@@ -38,25 +39,25 @@ public class Client implements GameStateModel{
         setupSockets(ip);
     }
 
-    private void setupSockets(String stringIP){
+    private void setupSockets(String stringIP) {
         try {
             mysocket = new DatagramSocket(port);
             ip = InetAddress.getByName(stringIP);
             buf = new byte[1024];
 
             System.out.println("Client socket done");
-            receive = new byte[gameH*gameW*4];
+            receive = new byte[gameH * gameW * 4];
 
             System.out.println("Server socket done");
-        } catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Exception thrown " + e.toString());
         }
     }
 
 
     /* Receives from server in a loop and updates the game board */
-    private void receiveFromServer(){
-        while(true){
+    private void receiveFromServer() {
+        while (true) {
             try {
                 receivePacket = new DatagramPacket(receive, receive.length);
                 mysocket.receive(receivePacket);
@@ -64,7 +65,7 @@ public class Client implements GameStateModel{
                 updateGameBoard();
                 notifySubs();
                 lastDirection = direction;
-            } catch (Exception e){
+            } catch (Exception e) {
                 System.out.println("Error while receiving " + e);
             }
         }
@@ -101,16 +102,18 @@ public class Client implements GameStateModel{
     }
 
 
-
-    private void tellServer(){
+    private void tellServer() {
         // send to server
-        buf = direction.toString().getBytes();
+        ByteBuffer bb = ByteBuffer.allocate(12);
+        bb.putInt(direction.ordinal());
+        bb.putLong(System.currentTimeMillis());
+        buf = bb.array();
 
         try {
             DatagramPacket send = new DatagramPacket(buf, buf.length, ip, serverPort);
             System.out.println(ip.getHostAddress() + ":" + serverPort);
             mysocket.send(send);
-        } catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Exception thrown when sending direction " + e);
         }
 
@@ -159,10 +162,38 @@ public class Client implements GameStateModel{
         this.subscriber = subscriber;
     }
 
-    public void start(){
+    public void start() {
         new Thread(this::receiveFromServer).start();
 
         // send initial position? and direction?
         tellServer();
+    }
+
+
+    private void ackListener() {
+        byte[] ackBuf = new byte[8];
+
+        while (true) {
+
+            try {
+                DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
+                mysocket.receive(ack);
+
+                ByteBuffer bb = ByteBuffer.wrap(ack.getData());
+                long ackTime = bb.getLong();
+
+                long rtt = System.currentTimeMillis() - ackTime;
+
+                System.out.println("Ack Rec'd from " + ack.getPort() + "rtt: " + rtt);
+
+
+            } catch (IOException e) {
+                System.out.println("failed to recieve" + e);
+            }
+
+
+        }
+
+
     }
 }
