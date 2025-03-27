@@ -1,17 +1,25 @@
+Local
+    Usage: 'local'
+    Just runs locally. Use arrows and wasd to play
+
 Server
     Usage: 'server' port
+    Automatically sends back to clients it receives from
 
 Client
     Usage: 'client' port ipToConnect portToConnect
-
-Local
-    Usage: 'local'
+    Only needs to send to and receive from server
 
 Peer
     Usage: 'peer' port ipToConnect1 portToConnect1 ipToConnect2 portToConnect2...
+    Fully distributed peer to peer so you need to send to all peers you plan on playing with. 
+    - We could implement a peer list, so when it receives a message from a port you can add that 
+      port to a list
 
 Host
     Usage 'host' port
+    Automatically sends back to guests it receives from
 
 Guest
     Usage: 'guest' port ipToConnect portToConnect
+    Only needs to connect to the host

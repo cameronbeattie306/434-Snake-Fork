@@ -9,7 +9,6 @@ import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.util.*;
 
-
 public class Host extends Server implements GameStateModel {
     Direction lastDirection;
     Subscriber subscriber;
