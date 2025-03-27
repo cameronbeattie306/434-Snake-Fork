@@ -191,7 +191,6 @@ public class Server {
     protected void startSocket(int port){
         try{
             byte[] receive = new byte[1024];
-
             socket = new DatagramSocket(port);
 
             System.out.println("Server listening on port " + port);
@@ -200,25 +199,25 @@ public class Server {
                 DatagramPacket receivePacket = new DatagramPacket(receive, receive.length);
                 socket.receive(receivePacket);
 
+                // getting data
                 ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
                 int getdirection = bb.getInt();
                 long timer = bb.getLong();
                 Direction direction1 = Direction.values()[getdirection];
                 System.out.println(direction1.toString());
 
+                // sending ack
                 ByteBuffer ack = ByteBuffer.allocate(8);
                 ack.putLong(timer);
                 byte[] ackbytes = ack.array();
                 DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
                 socket.send(ackPacket);
 
-
-
-                System.out.println("RECEIVED");
                 try{
                     Direction direction = direction1;
+
+                    // RECEIVED MESSAGE FROM NEW CLIENT
                     if(!directions.containsKey(receivePacket.getPort())) {
-                        // new client
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
                         snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
@@ -226,9 +225,8 @@ public class Server {
                         shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
                     }
 
-
+                    // dead but gave input... RESPAWN >:)
                     if(shouldRespawn.get(receivePacket.getPort())) {
-                        // dead but gave input... RESPAWN >:)
                         System.out.println("RESPAWN\n");
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
@@ -260,7 +258,6 @@ public class Server {
             x = random.nextInt(gameBoard[0].length);
             y = random.nextInt(gameBoard.length);
         } while (isOccupied(x, y));
-
         apples.add(new Point2D(x, y));
     }
 

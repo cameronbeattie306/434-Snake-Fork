@@ -94,6 +94,17 @@ public class Host extends Server implements GameStateModel {
     @Override
     public void setDirection(int index, Direction d) {
         directions.put(port, d);
+
+
+        // dead but gave input... RESPAWN >:)
+        if(shouldRespawn.get(port)) {
+            System.out.println("RESPAWN\n");
+            isAlive.put(port, Boolean.TRUE);
+            snakes.put(port, new LinkedList<>());
+            snakes.get(port).add(new Point2D(0, 0));
+            shouldRespawn.put(port, Boolean.FALSE);
+            directions.put(port, Direction.RIGHT);
+        }
     }
 
     @Override
