@@ -276,5 +276,6 @@ public class Server {
     public void start(){
         new Thread(()->startSocket(port)).start();
         new Thread(this::runGameClock).start();
+
     }
 }
