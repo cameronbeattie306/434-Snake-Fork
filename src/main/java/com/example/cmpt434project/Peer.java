@@ -52,6 +52,8 @@ public class Peer {
         isAlive.put(port, true);
         directions.put(port, Direction.UP);
 
+        sendUpdate(directions.get(port));
+
         new Thread(()->listenUpdate()).start();
         new Thread(()->runGameClock()).start();
         new Thread(()->ackListener()).start();
@@ -98,11 +100,12 @@ public class Peer {
 
                 //if directions are sent by new player
                 if(!snakes.containsKey(portid)){
+
                     System.out.println("New Challenger has Appeared " + portid);
-                    snakes.put(port, new LinkedList<>());
-                    snakes.get(port).add(new Point2D(0,0));
-                    isAlive.put(port, true);
-                    directions.put(port, recieved_d);
+                    snakes.put(portid, new LinkedList<>());
+                    snakes.get(portid).add(new Point2D(0,0));
+                    isAlive.put(portid, true);
+                    directions.put(portid, recieved_d);
 
 
                 }
