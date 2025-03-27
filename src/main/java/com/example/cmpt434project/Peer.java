@@ -47,13 +47,20 @@ public class Peer {
     }
 
     public void start(){
+        snakes.put(port, new LinkedList<>());
+        snakes.get(port).add(new Point2D(0,0));
+        isAlive.put(port, true);
+        directions.put(port, Direction.UP);
+
         new Thread(()->listenUpdate()).start();
         new Thread(()->runGameClock()).start();
     }
 
     public void sendUpdate(Direction d){
-        ByteBuffer bb = ByteBuffer.allocate(4);
+        long timer = System.currentTimeMillis();
+        ByteBuffer bb = ByteBuffer.allocate(12);
         bb.putInt(d.ordinal());
+        bb.putLong(timer);
         byte[] directions = bb.array();
 
         int i = 0;
@@ -83,9 +90,22 @@ public class Peer {
 
                 ByteBuffer bb = ByteBuffer.wrap(packet.getData());
                 int direction = bb.getInt();
+                long ackTimer = bb.getLong();
                 int portid = packet.getPort();
 
                 Direction recieved_d = Direction.values()[direction];
+
+                //if directions are sent by new player
+                if(!snakes.containsKey(portid)){
+                    System.out.println("New Challenger has Appeared " + portid);
+                    snakes.put(port, new LinkedList<>());
+                    snakes.get(port).add(new Point2D(0,0));
+                    isAlive.put(port, true);
+                    directions.put(port, recieved_d);
+
+
+                }
+
                 directions.put(portid, recieved_d);
 
                 System.out.println("Direction Recieved " + recieved_d + "to: " + portid);
@@ -126,75 +146,86 @@ public class Peer {
 
 
     public void move() {
-        Point2D[] newHeads = new Point2D[snakes.size()];
-        boolean[] growFlags = new boolean[snakes.size()];  // Ensure growFlags is reset for each player
+        HashMap<Integer, Point2D> newHeads = new HashMap<>();
+        HashSet<Integer> grow = new HashSet<>();  // Ensure growFlags is reset for each player
+
         HashSet<Point2D> occupiedPositions = new HashSet<>();
         HashSet<Integer> deadSnakes = new HashSet<>();
+
+        for(Map.Entry<Integer, LinkedList<Point2D>> snake : snakes.entrySet()){
+            occupiedPositions.addAll(snake.getValue());
+        }
 
         for(Map.Entry<Integer, Direction> entry : directions.entrySet()){
             int player = entry.getKey();
             Direction direction = entry.getValue();
 
             LinkedList<Point2D> snake = snakes.get(player);
+
+            if(!isAlive.getOrDefault(player, false)) continue;
             if (snake == null || snake.isEmpty()) continue;
 
             // Calculate new head position based on direction
             Point2D newHead = snake.getFirst();
-            switch (directions.get(entry.getKey())) {
+
+            switch (direction) {
                 case LEFT -> newHead = newHead.add(-1, 0);
                 case RIGHT -> newHead = newHead.add(1, 0);
                 case UP -> newHead = newHead.add(0, -1);
                 case DOWN -> newHead = newHead.add(0, 1);
             }
-            newHeads[player] = newHead;
+
+            newHeads.put(player, newHead);
+
         }
         for (Map.Entry<Integer, LinkedList<Point2D>> entry : snakes.entrySet()) {
             int player = entry.getKey();
-            if (!isAlive.get(entry.getKey())) continue;
+            if (!isAlive.get(player)) continue;
 
-            Point2D movedHead = newHeads[player];
+            Point2D movedHead = newHeads.get(player);
+
             int x = (int) movedHead.getX();
             int y = (int) movedHead.getY();
 
             // Wall Collision
             if (x < 0 || x >= gameBoard[0].length || y < 0 || y >= gameBoard.length) {
-                deadSnakes.add(entry.getKey());
+                deadSnakes.add(player);
                 continue;
             }
 
             // Snake Self Collision (head collides with its own body)
             if (entry.getValue().contains(movedHead)) {
-                deadSnakes.add(entry.getKey());
+                deadSnakes.add(player);
                 continue;
             }
 
             // Snake-to-Snake Collision (head collides with another snake's body)
             if (occupiedPositions.contains(movedHead)) {
-                deadSnakes.add(entry.getKey());
+                deadSnakes.add(player);
                 continue;
             }
 
             // If the snake eats an apple
             if (apples.contains(movedHead)) {
                 apples.remove(movedHead);
-                growFlags[player] = true;  // Only the snake that eats the apple will grow
+                grow.add(player); // Only the snake that eats the apple will grow
                 spawnApple();  // Spawn a new apple
             }
         }
 
         for (Map.Entry<Integer, LinkedList<Point2D>> entry : snakes.entrySet()) {
             int player = entry.getKey();
-            if (!isAlive.get(entry.getKey())) continue;
+            if (!isAlive.get(player)) continue;
 
-            if (deadSnakes.contains(entry.getKey())) {
-                isAlive.put(player, Boolean.FALSE);
+            if (deadSnakes.contains(player)) {
+                isAlive.put(player, false);
                 continue;
             }
 
             // Update snake positions
-            entry.getValue().addFirst(newHeads[player]);
+            entry.getValue().addFirst(newHeads.get(player));
 
-            if (!growFlags[player]) {
+            if (!grow.contains(player)) {
                 entry.getValue().removeLast();
             }
         }
@@ -209,6 +240,8 @@ public class Peer {
     }
 
     private void spawnApple() {
+
+        if(apples.size() >= 4) return;
         int x, y;
         do {
             x = random.nextInt(gameBoard[0].length);
@@ -228,6 +261,36 @@ public class Peer {
         }, 0, timeInterval);
     }
 
+    private void ackListener(){
+        byte[] ackBuf = new byte[8];
+
+        while(active){
+
+            try{
+                DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
+                socket.receive(ack);
+
+                ByteBuffer bb = ByteBuffer.wrap(ack.getData());
+                long ackTime = bb.getLong();
+
+                long rtt = System.currentTimeMillis() - ackTime;
+
+                System.out.println("Ack Rec'd from " + ack.getPort() + "rtt: " +  rtt);
+
+
+
+
+            } catch (IOException e) {
+                System.out.println("failed to recieve" + e);
+            }
+
+
+        }
+
+
+
+
+    }
 
 
 
