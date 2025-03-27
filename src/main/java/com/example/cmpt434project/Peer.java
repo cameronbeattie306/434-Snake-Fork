@@ -9,7 +9,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.List;
 
-public class Peer {
+public class Peer implements GameStateModel {
     int port;
     DatagramSocket socket;
 
@@ -26,7 +26,7 @@ public class Peer {
 
     private Random random;
 
-    public Peer(int port, List<String> ips, List<Integer> peers ){
+    public Peer(int port, List<String> ips, List<Integer> peers ) {
         // TODO: need to use a list of ips to send to other devices
         try {
             this.socket = new DatagramSocket(port);
@@ -43,7 +43,6 @@ public class Peer {
         isAlive = new HashMap<>();
         random = new Random();
         gameBoard = new int[40][40];
-
     }
 
     public void start(){
@@ -72,7 +71,6 @@ public class Peer {
                 DatagramPacket packet = new DatagramPacket(directions, directions.length, InetAddress.getByName(ips.get(i)), peerPorts);
                 socket.send(packet);
                 System.out.println("Direction " + directions + "to: " + peerPorts);
-
             } catch (UnknownHostException e) {
                 System.out.println("Packet Sending Failed " + e);
             } catch (IOException e) { //Keeps erroring if I dont have it
@@ -87,7 +85,6 @@ public class Peer {
         byte[] receive = new byte[1024];
         while (active) {
             try {
-
                 DatagramPacket packet = new DatagramPacket(receive, receive.length);
                 socket.receive(packet);
 
@@ -100,14 +97,11 @@ public class Peer {
 
                 //if directions are sent by new player
                 if(!snakes.containsKey(portid)){
-
                     System.out.println("New Challenger has Appeared " + portid);
                     snakes.put(portid, new LinkedList<>());
                     snakes.get(portid).add(new Point2D(0,0));
                     isAlive.put(portid, true);
                     directions.put(portid, recieved_d);
-
-
                 }
 
                 directions.put(portid, recieved_d);
@@ -251,7 +245,6 @@ public class Peer {
             x = random.nextInt(gameBoard[0].length);
             y = random.nextInt(gameBoard.length);
         } while (isOccupied(x, y));
-
         apples.add(new Point2D(x, y));
     }
 
@@ -269,36 +262,59 @@ public class Peer {
         byte[] ackBuf = new byte[8];
 
         while(active){
-
             try{
                 DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
                 socket.receive(ack);
-
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
                 long ackTime = bb.getLong();
-
                 long rtt = System.currentTimeMillis() - ackTime;
-
                 System.out.println("Ack Rec'd from " + ack.getPort() + "rtt: " +  rtt);
-
-
-
-
             } catch (IOException e) {
                 System.out.println("failed to recieve" + e);
             }
-
-
         }
-
-
-
-
     }
 
 
+    @Override
+    public boolean isGameOver() {
+        return false;
+    }
 
+    @Override
+    public int[][] getGrid() {
+        return new int[0][];
+    }
 
+    @Override
+    public void notifySubs() {
+
+    }
+
+    @Override
+    public Direction[] getDirections() {
+        return new Direction[0];
+    }
+
+    @Override
+    public Direction[] getLastDirections() {
+        return new Direction[0];
+    }
+
+    @Override
+    public void setDirection(int index, Direction d) {
+
+    }
+
+    @Override
+    public void setLastDirection(int index, Direction d) {
+
+    }
+
+    @Override
+    public void setSubscriber(Subscriber subscriber) {
+
+    }
 }
 
 
