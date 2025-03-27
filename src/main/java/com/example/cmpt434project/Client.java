@@ -8,10 +8,6 @@ import java.nio.ByteBuffer;
 
 public class Client implements GameStateModel {
 
-    // needs its own direction
-    // needs its own understanding of the game
-    // a port, socket...
-    // needs to be able
     int port;
     int serverPort;
     Direction direction;
@@ -105,7 +101,11 @@ public class Client implements GameStateModel {
     private void tellServer() {
         // send to server
         ByteBuffer bb = ByteBuffer.allocate(12);
+        System.out.println("SENDING: " + direction + " = " + direction.ordinal());
         bb.putInt(direction.ordinal());
+
+
+
         bb.putLong(System.currentTimeMillis());
         buf = bb.array();
 

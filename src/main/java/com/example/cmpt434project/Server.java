@@ -204,6 +204,7 @@ public class Server {
                 int getdirection = bb.getInt();
                 long timer = bb.getLong();
                 Direction direction1 = Direction.values()[getdirection];
+                System.out.println(direction1.toString());
 
                 ByteBuffer ack = ByteBuffer.allocate(8);
                 ack.putLong(timer);
@@ -211,10 +212,11 @@ public class Server {
                 DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
                 socket.send(ackPacket);
 
-                String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
+
+
                 System.out.println("RECEIVED");
                 try{
-                    Direction direction = Direction.valueOf(message);
+                    Direction direction = direction1;
                     if(!directions.containsKey(receivePacket.getPort())) {
                         // new client
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
@@ -236,7 +238,7 @@ public class Server {
 
                     directions.put(receivePacket.getPort(), direction);
                 } catch(Exception e){
-                    System.out.println("Exception thrown when getting direction" + e.toString());
+                    System.out.println("Exception thrown when getting direction: " + e.toString());
                 }
                 receive = new byte[1024];
             }
