@@ -1,9 +1,7 @@
 package com.example.cmpt434project;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
+import java.net.*;
 import java.nio.ByteBuffer;
 
 public class Client implements GameStateModel {
@@ -39,15 +37,26 @@ public class Client implements GameStateModel {
         try {
             mysocket = new DatagramSocket(port);
             ip = InetAddress.getByName(stringIP);
+
+
             buf = new byte[1024];
 
             System.out.println("Client socket done");
             receive = new byte[gameH * gameW * 4];
 
-            System.out.println("Server socket done");
-        } catch (Exception e) {
-            System.out.println("Exception thrown " + e.toString());
+        } catch (SocketException e) {
+            System.out.println("Exception thrown when creating local socket " + e);
+            System.exit(1);
         }
+        catch(UnknownHostException e){
+            System.out.println("Unknown host: " + e);
+            System.exit(1);
+        }
+        catch(Exception e){
+            System.out.println("Exception thrown in setupSockets: " + e);
+            System.exit(1);
+        }
+
     }
 
 
@@ -57,44 +66,44 @@ public class Client implements GameStateModel {
             try {
                 receivePacket = new DatagramPacket(receive, receive.length);
                 mysocket.receive(receivePacket);
-
+            }
+            catch(Exception e){
+                System.out.println("Error while receiving packet: " + e);
+                System.exit(1);
+            }
+            try{
                 updateGameBoard();
                 notifySubs();
                 lastDirection = direction;
             } catch (Exception e) {
-                System.out.println("Error while receiving " + e);
+                System.out.println("Error while modifying game state" + e);
+                System.exit(1);
             }
         }
     }
 
     void updateGameBoard() {
-        int rows = grid.length;
-        int cols = grid[0].length;
+        try {
+            int rows = grid.length;
+            int cols = grid[0].length;
 
-        ByteBuffer buffer = ByteBuffer.wrap(receive);
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (buffer.remaining() >= 4) {
-                    // Read 4 bytes and convert to int
-                    int value = buffer.getInt();
-                    grid[i][j] = value;
+            ByteBuffer buffer = ByteBuffer.wrap(receive);
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    if (buffer.remaining() >= 4) {
+                        // Read 4 bytes and convert to int
+                        int value = buffer.getInt();
+                        grid[i][j] = value;
+                    }
                 }
             }
         }
-
-
-//        System.out.println("");
-//        System.out.println("");
-//        System.out.println("");
-//        System.out.println("");
-
-//        for(int y = 0; y < grid.length; y++){
-//            for(int x = 0; x < grid[0].length; x++){
-//                System.out.print(grid[y][x] + " ");
-//            }
-//            System.out.println("");
-//        }
+        catch(Exception e){
+            System.out.println("Error while reading data: " + e);
+            System.exit(1);
+        }
     }
 
 
@@ -103,8 +112,6 @@ public class Client implements GameStateModel {
         ByteBuffer bb = ByteBuffer.allocate(12);
         System.out.println("SENDING: " + direction + " = " + direction.ordinal());
         bb.putInt(direction.ordinal());
-
-
 
         bb.putLong(System.currentTimeMillis());
         buf = bb.array();
@@ -115,6 +122,7 @@ public class Client implements GameStateModel {
             mysocket.send(send);
         } catch (Exception e) {
             System.out.println("Exception thrown when sending direction " + e);
+            System.exit(1);
         }
 
         System.out.println("SENT");
@@ -132,7 +140,13 @@ public class Client implements GameStateModel {
 
     @Override
     public void notifySubs() {
-        subscriber.notified();
+        try {
+            subscriber.notified();
+        }
+        catch(Exception e){
+            System.out.println("Exception thrown when notifying subs: " + e);
+            System.exit(1);
+        }
     }
 
     public Direction[] getDirections() {
@@ -190,6 +204,7 @@ public class Client implements GameStateModel {
 
             } catch (IOException e) {
                 System.out.println("failed to recieve" + e);
+                System.exit(1);
             }
 
 
