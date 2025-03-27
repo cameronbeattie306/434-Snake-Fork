@@ -164,6 +164,7 @@ public class Client implements GameStateModel {
 
     public void start() {
         new Thread(this::receiveFromServer).start();
+        new Thread(this::ackListener).start();
 
         // send initial position? and direction?
         tellServer();
