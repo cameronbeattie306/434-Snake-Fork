@@ -26,11 +26,11 @@ public class Server {
     protected HashMap<Integer, Boolean> isAlive;
     protected HashMap<Integer, Boolean> shouldRespawn;
 
-    Server(int port){
+    Server(int port) {
         this.port = port;
         try {
             ip = InetAddress.getLocalHost();
-        } catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Could not get local host " + e);
         }
         gameBoard = new int[40][40];
@@ -52,8 +52,8 @@ public class Server {
             }
         }
 
-        for(Map.Entry<Integer, LinkedList<Point2D>> snake : snakes.entrySet()){
-            for(Point2D segment : snake.getValue()){
+        for (Map.Entry<Integer, LinkedList<Point2D>> snake : snakes.entrySet()) {
+            for (Point2D segment : snake.getValue()) {
                 int x = (int) segment.getX();
                 int y = (int) segment.getY();
 
@@ -159,13 +159,10 @@ public class Server {
         }
         updateGrid();
     }
-    
-    
-    
-    
+
 
     // sends game state to clients
-    public void notifyClients(){
+    public void notifyClients() {
         /* need to send byte array of grid to each port */
         byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4];
 
@@ -176,20 +173,20 @@ public class Server {
             }
         }
 
-        for(Map.Entry<Integer, Direction> entry : directions.entrySet()){
+        for (Map.Entry<Integer, Direction> entry : directions.entrySet()) {
 
             try {
                 DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
                 socket.send(send);
 
-            } catch(Exception e){
+            } catch (Exception e) {
                 System.out.println("Exception thrown when sending direction " + e);
             }
         }
     }
 
-    protected void startSocket(int port){
-        try{
+    protected void startSocket(int port) {
+        try {
             byte[] receive = new byte[1024];
             socket = new DatagramSocket(port);
 
@@ -206,7 +203,7 @@ public class Server {
                 Direction direction1 = Direction.values()[getdirection];
                 System.out.println(direction1.toString());
 
-                System.out.println("bytes recived by Server: " + receive.length);
+                System.out.println("Bytes recived by Server: " + receive.length);
 
                 // sending ack
                 ByteBuffer ack = ByteBuffer.allocate(8);
@@ -215,11 +212,12 @@ public class Server {
                 DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
                 socket.send(ackPacket);
 
-                try{
+
+                try {
                     Direction direction = direction1;
 
                     // RECEIVED MESSAGE FROM NEW CLIENT
-                    if(!directions.containsKey(receivePacket.getPort())) {
+                    if (!directions.containsKey(receivePacket.getPort())) {
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
                         snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
@@ -228,7 +226,7 @@ public class Server {
                     }
 
                     // dead but gave input... RESPAWN >:)
-                    if(shouldRespawn.get(receivePacket.getPort())) {
+                    if (shouldRespawn.get(receivePacket.getPort())) {
                         System.out.println("RESPAWN\n");
                         isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                         snakes.put(receivePacket.getPort(), new LinkedList<>());
@@ -237,12 +235,12 @@ public class Server {
                     }
 
                     directions.put(receivePacket.getPort(), direction);
-                } catch(Exception e){
+                } catch (Exception e) {
                     System.out.println("Exception thrown when getting direction: " + e.toString());
                 }
                 receive = new byte[1024];
             }
-        } catch (IOException e){
+        } catch (IOException e) {
             System.out.println(e);
         }
     }
@@ -263,20 +261,48 @@ public class Server {
         apples.add(new Point2D(x, y));
     }
 
-    protected void runGameClock(){
+    protected void runGameClock() {
         int timeInterval = 250;
         new Timer().scheduleAtFixedRate(new TimerTask() {
             @Override
-            public void run(){
+            public void run() {
                 move();
                 notifyClients();
             }
         }, 0, timeInterval);
     }
 
-    public void start(){
-        new Thread(()->startSocket(port)).start();
+    public void start() {
+        new Thread(() -> startSocket(port)).start();
+        new Thread(() -> ackListener());
         new Thread(this::runGameClock).start();
 
     }
+
+    private void ackListener() {
+        byte[] ackBuf = new byte[8];
+
+        while (true) {
+
+            try {
+                DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
+                socket.receive(ack);
+
+                ByteBuffer bb = ByteBuffer.wrap(ack.getData());
+                long ackTime = bb.getLong();
+
+                long rtt = System.currentTimeMillis() - ackTime;
+
+                System.out.println("RTT From Server back to Client: " + rtt);
+
+
+            } catch (IOException e) {
+                System.out.println("failed to recieve" + e);
+                System.exit(1);
+            }
+
+
+        }
+    }
 }
+

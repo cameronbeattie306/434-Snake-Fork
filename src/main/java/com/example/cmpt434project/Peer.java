@@ -72,13 +72,26 @@ public class Peer implements GameStateModel {
         bb.putLong(timer);
         byte[] directions = bb.array();
 
+
+
         int i = 0;
         for(int peerPorts : peers) {
             try {
                 DatagramPacket packet = new DatagramPacket(directions, directions.length, InetAddress.getByName(ips.get(i)), peerPorts);
                 socket.send(packet);
+
+                for(i = 0; i < 40; i++){
+                    for(int j = 0; j < 40; j++) {
+                        System.out.print(grid[i][j]);
+                    }
+                    System.out.println("");
+                }
+
                 System.out.println("Direction " + directions + "to: " + peerPorts);
                 System.out.println("bytes recived by Server: " + directions.length); //for byte sending
+
+
+
             } catch (UnknownHostException e) {
                 System.out.println("Packet Sending Failed " + e);
             } catch (IOException e) { //Keeps erroring if I dont have it
