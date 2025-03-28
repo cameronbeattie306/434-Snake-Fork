@@ -12,6 +12,8 @@ import java.util.List;
 public class Peer implements GameStateModel {
     int port;
     DatagramSocket socket;
+    Direction direction;
+    Direction lastDirection;
 
     private List<Integer> peers;
     private String ip;
@@ -25,6 +27,12 @@ public class Peer implements GameStateModel {
     private HashMap<Integer, Boolean> isAlive;
 
     private Random random;
+
+    private final int gameW = 40;
+    private final int gameH = 40;
+    private int[][] grid = new int[gameW][gameH];
+
+    Subscriber subscriber;
 
     public Peer(int port, List<String> ips, List<Integer> peers ) {
         // TODO: need to use a list of ips to send to other devices
@@ -283,36 +291,52 @@ public class Peer implements GameStateModel {
 
     @Override
     public int[][] getGrid() {
-        return new int[0][];
+        return grid;
     }
 
     @Override
     public void notifySubs() {
+        try {
+            subscriber.notified();
+        }
+        catch(Exception e){
+            System.out.println("Exception thrown when notifying subs: " + e);
+            System.exit(1);
+        }
 
     }
 
     @Override
     public Direction[] getDirections() {
-        return new Direction[0];
+        return new Direction[]{direction};
     }
 
     @Override
     public Direction[] getLastDirections() {
-        return new Direction[0];
+        return new Direction[]{lastDirection};
     }
 
     @Override
     public void setDirection(int index, Direction d) {
+        direction = d;
+        directions.put(port, d);
+        System.out.println("NEW DIRECTION");
+        sendUpdate(d);
+
 
     }
 
     @Override
     public void setLastDirection(int index, Direction d) {
+        if(index == 0){
 
+            lastDirection = d;
+        }
     }
 
     @Override
     public void setSubscriber(Subscriber subscriber) {
+        this.subscriber = subscriber;
 
     }
 }

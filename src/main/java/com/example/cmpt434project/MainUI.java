@@ -42,7 +42,7 @@ public class MainUI extends StackPane {
 
                 view = new View();
                 controller = new Controller(true);
-                gameLoop = new GameLoop();
+                //gameLoop = new GameLoop();
 
                 controller.setModel(peer);
                 view.setModel(peer);
@@ -52,7 +52,7 @@ public class MainUI extends StackPane {
 
                 peer.notifySubs();
 
-                gameLoop.start();
+                //gameLoop.start();
 
                 controller.setDirectionUpdates(peer::sendUpdate);
 
