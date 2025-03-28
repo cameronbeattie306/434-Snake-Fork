@@ -18,7 +18,6 @@ public class Peer implements GameStateModel {
     private List<Integer> peers;
     private String ip;
     private List<String> ips;
-    private boolean active = true;
     int[][] gameBoard;
 
     HashMap<Integer, Direction> directions;
@@ -92,7 +91,7 @@ public class Peer implements GameStateModel {
 
     public void listenUpdate() {
         byte[] receive = new byte[1024];
-        while (active) {
+        while (true) {
             try {
                 DatagramPacket packet = new DatagramPacket(receive, receive.length);
                 socket.receive(packet);
@@ -279,7 +278,7 @@ public class Peer implements GameStateModel {
     private void ackListener(){
         byte[] ackBuf = new byte[8];
 
-        while(active){
+        while(true){
             try{
                 DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
                 socket.receive(ack);
