@@ -120,6 +120,7 @@ public class Client implements GameStateModel {
         try {
             DatagramPacket send = new DatagramPacket(buf, buf.length, ip, serverPort);
             System.out.println(ip.getHostAddress() + ":" + serverPort);
+            System.out.println("bytes sent by client: " + buf.length);
             mysocket.send(send);
         } catch (Exception e) {
             System.out.println("Exception thrown when sending direction " + e);

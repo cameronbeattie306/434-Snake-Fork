@@ -206,6 +206,8 @@ public class Server {
                 Direction direction1 = Direction.values()[getdirection];
                 System.out.println(direction1.toString());
 
+                System.out.println("bytes recived by Server: " + receive.length);
+
                 // sending ack
                 ByteBuffer ack = ByteBuffer.allocate(8);
                 ack.putLong(timer);

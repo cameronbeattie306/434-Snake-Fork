@@ -79,6 +79,7 @@ public class Peer implements GameStateModel {
                 DatagramPacket packet = new DatagramPacket(directions, directions.length, InetAddress.getByName(ips.get(i)), peerPorts);
                 socket.send(packet);
                 System.out.println("Direction " + directions + "to: " + peerPorts);
+                System.out.println("bytes recived by Server: " + directions.length); //for byte sending
             } catch (UnknownHostException e) {
                 System.out.println("Packet Sending Failed " + e);
             } catch (IOException e) { //Keeps erroring if I dont have it
@@ -102,7 +103,7 @@ public class Peer implements GameStateModel {
                 int portid = packet.getPort();
 
 
-                //get the ACK Timestamp
+                //get the ACK Timestamp and send
                 ByteBuffer ack = ByteBuffer.allocate(8);
                 ack.putLong(ackTimer);
                 byte[] ackerBytes = ack.array();
