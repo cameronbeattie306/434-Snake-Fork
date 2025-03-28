@@ -109,11 +109,12 @@ public class Client implements GameStateModel {
 
     private void tellServer() {
         // send to server
+       long timer = System.currentTimeMillis();
         ByteBuffer bb = ByteBuffer.allocate(12);
         System.out.println("SENDING: " + direction + " = " + direction.ordinal());
         bb.putInt(direction.ordinal());
+        bb.putLong(timer);
 
-        bb.putLong(System.currentTimeMillis());
         buf = bb.array();
 
         try {
@@ -199,7 +200,7 @@ public class Client implements GameStateModel {
 
                 long rtt = System.currentTimeMillis() - ackTime;
 
-                System.out.println("Ack Rec'd from " + ack.getPort() + "rtt: " + rtt);
+                System.out.println("RTT From Server: " + rtt);
 
 
             } catch (IOException e) {

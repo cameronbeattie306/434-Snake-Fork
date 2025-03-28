@@ -101,6 +101,15 @@ public class Peer implements GameStateModel {
                 long ackTimer = bb.getLong();
                 int portid = packet.getPort();
 
+
+                //get the ACK Timestamp
+                ByteBuffer ack = ByteBuffer.allocate(8);
+                ack.putLong(ackTimer);
+                byte[] ackerBytes = ack.array();
+                DatagramPacket ackPack = new DatagramPacket(ackerBytes, ackerBytes.length, packet.getAddress(), packet.getPort());
+                socket.send(ackPack);
+
+
                 Direction recieved_d = Direction.values()[direction];
 
                 //if directions are sent by new player
@@ -274,9 +283,11 @@ public class Peer implements GameStateModel {
                 DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
                 socket.receive(ack);
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
+
                 long ackTime = bb.getLong();
                 long rtt = System.currentTimeMillis() - ackTime;
-                System.out.println("Ack Rec'd from " + ack.getPort() + "rtt: " +  rtt);
+
+                System.out.println("Ack Rec'd from " + ack.getPort() + " rtt: " +  rtt);
             } catch (IOException e) {
                 System.out.println("failed to recieve" + e);
             }
