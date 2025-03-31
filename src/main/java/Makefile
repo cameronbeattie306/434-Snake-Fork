@@ -1,6 +1,6 @@
 JAVAC = javac
 JAVA_FILES = com/example/cmpt434project/*.java
-MODULE_PATH = javafx-sdk-21.0.2/lib
+MODULE_PATH = javafx-sdk-21/lib
 CLASS_FILES = com/example/cmpt434project/*.class
 
 .PHONY: all clean
