@@ -1,8 +1,8 @@
 package com.example.cmpt434project;
 
+import javafx.application.Platform;
 import javafx.geometry.Point2D;
 
-import java.awt.*;
 import java.io.IOException;
 import java.net.*;
 import java.nio.ByteBuffer;
@@ -31,8 +31,8 @@ public class Peer implements GameStateModel {
     HashSet<Point2D> apples;
     Random random;
     CSVInput csvLogger;
-    long lastRtt;
-    int numPeers = peerPorts.size();
+    long lastRtt = 0;
+    int numPeers = 0;
     String mode = "Peer";
 
     public Peer(int port, List<String> ips, List<Integer> ports) {
@@ -48,11 +48,12 @@ public class Peer implements GameStateModel {
         peerDirections = new HashMap<>();
         peerIps = new HashMap<>();
         peerPorts = ports;
+        numPeers = peerPorts.size();
 
         apples = new HashSet<>();
         random = new Random(4);
 
-        csvLogger = new CSVInput();
+        csvLogger = new CSVInput("peer-"+port+".csv");
 
 
 
@@ -311,7 +312,7 @@ public class Peer implements GameStateModel {
     @Override
     public void notifySubs() {
         try{
-            subscriber.notified();
+            Platform.runLater(() -> {subscriber.notified();});
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

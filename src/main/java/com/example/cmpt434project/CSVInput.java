@@ -7,10 +7,9 @@ public class CSVInput {
 
     private String fileName;
 
-    public CSVInput() {
-
+    public CSVInput(String fileName) {
+        this.fileName = fileName;
         try {
-
             FileWriter writer = new FileWriter(fileName, true);
             if (new java.io.File(fileName).length() == 0) {
                 writer.write("mode,numberOfPlayers,rtt\n");
