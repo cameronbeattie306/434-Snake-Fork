@@ -73,7 +73,8 @@ public class Client implements GameStateModel {
                 long timer = bb.getLong();
 
                 try {
-                    ByteBuffer ackBuffer = ByteBuffer.allocate(8);
+                    ByteBuffer ackBuffer = ByteBuffer.allocate(12);
+                    ackBuffer.putInt(1); // sending an ack
                     ackBuffer.putLong(timer);
                     byte[] ackbytes = ackBuffer.array();
                     DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
@@ -125,11 +126,11 @@ public class Client implements GameStateModel {
 
     private void tellServer() {
         // send to server
-        ByteBuffer bb = ByteBuffer.allocate(12);
+        ByteBuffer bb = ByteBuffer.allocate(16);
         System.out.println("SENDING: " + direction + " = " + direction.ordinal());
+        bb.putInt(0); // a normal message
         bb.putLong(System.currentTimeMillis());
         bb.putInt(direction.ordinal());
-
 
         buf = bb.array();
 

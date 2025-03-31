@@ -198,53 +198,64 @@ public class Server {
 
                 // getting data
                 ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
-                long timer = bb.getLong();
+                ByteBuffer ack = ByteBuffer.allocate(12);
 
-                try {
-                    // sending ack
-                    ByteBuffer ack = ByteBuffer.allocate(8);
-                    ack.putLong(timer);
-                    byte[] ackbytes = ack.array();
-                    DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
-                    socket.send(ackPacket);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                int msgtype = bb.getInt();
 
-                int getdirection = bb.getInt();
+                // message
+                if(msgtype == 0){
+                    long timer = bb.getLong();
 
-                Direction direction1 = Direction.values()[getdirection];
-                System.out.println(direction1.toString());
-
-                System.out.println("Bytes recived by Server: " + receive.length);
-
-
-                try {
-                    Direction direction = direction1;
-
-                    // RECEIVED MESSAGE FROM NEW CLIENT
-                    if (!directions.containsKey(receivePacket.getPort())) {
-                        isAlive.put(receivePacket.getPort(), Boolean.TRUE);
-                        snakes.put(receivePacket.getPort(), new LinkedList<>());
-                        snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
-                        ips.put(receivePacket.getPort(), receivePacket.getAddress());
-                        shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
+                    try {
+                        // sending ack
+                        ack.putLong(timer);
+                        byte[] ackbytes = ack.array();
+                        DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                        socket.send(ackPacket);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
                     }
 
-                    // dead but gave input... RESPAWN >:)
-                    if (shouldRespawn.get(receivePacket.getPort())) {
-                        System.out.println("RESPAWN\n");
-                        isAlive.put(receivePacket.getPort(), Boolean.TRUE);
-                        snakes.put(receivePacket.getPort(), new LinkedList<>());
-                        snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
-                        shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
-                    }
+                    int getdirection = bb.getInt();
 
-                    directions.put(receivePacket.getPort(), direction);
-                } catch (Exception e) {
-                    System.out.println("Exception thrown when getting direction: " + e.toString());
+                    Direction direction1 = Direction.values()[getdirection];
+                    System.out.println("RECEIVED: " + direction1.toString());
+
+                    System.out.println("Bytes recived by Server: " + receive.length);
+
+
+                    try {
+                        Direction direction = direction1;
+
+                        // RECEIVED MESSAGE FROM NEW CLIENT
+                        if (!directions.containsKey(receivePacket.getPort())) {
+                            isAlive.put(receivePacket.getPort(), Boolean.TRUE);
+                            snakes.put(receivePacket.getPort(), new LinkedList<>());
+                            snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
+                            ips.put(receivePacket.getPort(), receivePacket.getAddress());
+                            shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
+                        }
+
+                        // dead but gave input... RESPAWN >:)
+                        if (shouldRespawn.get(receivePacket.getPort())) {
+                            System.out.println("RESPAWN\n");
+                            isAlive.put(receivePacket.getPort(), Boolean.TRUE);
+                            snakes.put(receivePacket.getPort(), new LinkedList<>());
+                            snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
+                            shouldRespawn.put(receivePacket.getPort(), Boolean.FALSE);
+                        }
+
+                        directions.put(receivePacket.getPort(), direction);
+                    } catch (Exception e) {
+                        System.out.println("Exception thrown when getting direction: " + e.toString());
+                    }
+                    receive = new byte[1024];
                 }
-                receive = new byte[1024];
+                // ack
+                else if(msgtype == 1){
+
+                }
+
             }
         } catch (IOException e) {
             System.out.println(e);
@@ -294,14 +305,16 @@ public class Server {
                 DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
                 socket.receive(ack);
 
+
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
-                long ackTime = bb.getLong();
+                int msgtype = bb.getInt();
+                if(msgtype == 1) {
+                    long ackTime = bb.getLong();
 
-                long rtt = System.currentTimeMillis() - ackTime;
-                lastRtt = rtt;
-                System.out.println("RTT From Server back to Client: " + rtt);
-
-
+                    long rtt = System.currentTimeMillis() - ackTime;
+                    lastRtt = rtt;
+                    System.out.println("RTT From Server back to Client: " + rtt);
+                }
             } catch (IOException e) {
                 System.out.println("failed to recieve" + e);
                 System.exit(1);
