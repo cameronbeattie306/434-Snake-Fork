@@ -182,15 +182,6 @@ public class Peer implements GameStateModel {
         bb.putLong(System.currentTimeMillis());
         bb.putInt(direction.ordinal());
         bb.putInt(mySnake.size());
-        bb.putInt(apples.size());
-
-        for(Point2D apple : apples){
-            bb.putInt((int) apple.getX());
-            bb.putInt((int) apple.getY());
-
-        }
-
-
 
         for(int i = 0; i < mySnake.size(); i++){
             Point2D snake = mySnake.get(i);
@@ -199,7 +190,18 @@ public class Peer implements GameStateModel {
 
         }
 
+
+        bb.putInt(apples.size());
+
+        for(Point2D apple : apples){
+            bb.putInt((int) apple.getX());
+            bb.putInt((int) apple.getY());
+
+        }
+
         byte[] directions = bb.array();
+
+
 
         for(int i = 0; i < peerPorts.size(); i++){
             int portNum = peerPorts.get(i);
@@ -230,16 +232,6 @@ public class Peer implements GameStateModel {
                 ByteBuffer bb = ByteBuffer.wrap(p.getData());
                 long timer = bb.getLong();
 
-                int Allapples = bb.getInt();
-                HashSet<Point2D> peerApples = new HashSet<>();
-                for(int i = 0; i < Allapples; i++) {
-                    int x = bb.getInt();
-                    int y = bb.getInt();
-                    peerApples.add(new Point2D(x, y));
-                }
-                apples = peerApples;
-
-
 
                 try{
                     ByteBuffer ack = ByteBuffer.allocate(8);
@@ -264,12 +256,23 @@ public class Peer implements GameStateModel {
                     snake.add(new Point2D(x, y));
                 }
 
+                int Allapples = bb.getInt();
+
+                HashSet<Point2D> peerApples = new HashSet<>();
+                for(int i = 0; i < Allapples; i++) {
+                    int x = bb.getInt();
+                    int y = bb.getInt();
+                    peerApples.add(new Point2D(x, y));
+                }
+                apples = peerApples;
+
                 int peerPort = p.getPort();
                 Direction otherDir = Direction.values()[direction];
 
                 peerDirections.put(peerPort, otherDir);
                 otherSnakes.put(peerPort, snake);
                 peerIps.put(peerPort, p.getAddress());
+
 
                 updateGrid();
                 notifySubs();
