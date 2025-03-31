@@ -14,7 +14,7 @@ public class Server {
     DatagramSocket socket;
     InetAddress ip;
     int port;
-
+    long lastRtt;
     /* maps port to direction */
     HashMap<Integer, Direction> directions;
     HashMap<Integer, InetAddress> ips;
@@ -198,19 +198,25 @@ public class Server {
 
                 // getting data
                 ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
-                int getdirection = bb.getInt();
                 long timer = bb.getLong();
+
+                try {
+                    // sending ack
+                    ByteBuffer ack = ByteBuffer.allocate(8);
+                    ack.putLong(timer);
+                    byte[] ackbytes = ack.array();
+                    DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                    socket.send(ackPacket);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+
+                int getdirection = bb.getInt();
+
                 Direction direction1 = Direction.values()[getdirection];
                 System.out.println(direction1.toString());
 
                 System.out.println("Bytes recived by Server: " + receive.length);
-
-                // sending ack
-                ByteBuffer ack = ByteBuffer.allocate(8);
-                ack.putLong(timer);
-                byte[] ackbytes = ack.array();
-                DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
-                socket.send(ackPacket);
 
 
                 try {
@@ -280,7 +286,7 @@ public class Server {
     }
 
     private void ackListener() {
-        byte[] ackBuf = new byte[8];
+        byte[] ackBuf = new byte[16];
 
         while (true) {
 
@@ -292,7 +298,7 @@ public class Server {
                 long ackTime = bb.getLong();
 
                 long rtt = System.currentTimeMillis() - ackTime;
-
+                lastRtt = rtt;
                 System.out.println("RTT From Server back to Client: " + rtt);
 
 
