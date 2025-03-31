@@ -38,13 +38,13 @@ public class Controller {
                         model.setDirection(0, Direction.LEFT);
                         directionChange = Direction.LEFT;
 
-                        //Peer-to-peer update
-                        if (directionChange != null) {
-                            model.setDirection(0, directionChange);
-                        }
-                        if (directionUpdates != null) {
-                            directionUpdates.accept(directionChange);
-                        }
+//                        //Peer-to-peer update
+//                        if (directionChange != null) {
+//                            model.setDirection(0, directionChange);
+//                        }
+//                        if (directionUpdates != null) {
+//                            directionUpdates.accept(directionChange);
+//                        }
                     }
                 }
                 break;
@@ -54,13 +54,13 @@ public class Controller {
                         model.setDirection(0, Direction.RIGHT);
                         directionChange = Direction.RIGHT;
 
-                        //Peer-to-peer update
-                        if (directionChange != null) {
-                            model.setDirection(0, directionChange);
-                        }
-                        if (directionUpdates != null) {
-                            directionUpdates.accept(directionChange);
-                        }
+//                        //Peer-to-peer update
+//                        if (directionChange != null) {
+//                            model.setDirection(0, directionChange);
+//                        }
+//                        if (directionUpdates != null) {
+//                            directionUpdates.accept(directionChange);
+//                        }
                     }
                 }
                 break;
@@ -71,12 +71,12 @@ public class Controller {
                         directionChange = Direction.UP;
 
                         //Peer-to-peer update
-                        if (directionChange != null) {
-                            model.setDirection(0, directionChange);
-                        }
-                        if (directionUpdates != null) {
-                            directionUpdates.accept(directionChange);
-                        }
+//                        if (directionChange != null) {
+//                            model.setDirection(0, directionChange);
+//                        }
+//                        if (directionUpdates != null) {
+//                            directionUpdates.accept(directionChange);
+//                        }
                     }
                 }
                 break;
@@ -86,13 +86,13 @@ public class Controller {
                         model.setDirection(0, Direction.DOWN);
                         directionChange = Direction.DOWN;
 
-                        //Peer-to-peer update
-                        if (directionChange != null) {
-                            model.setDirection(0, directionChange);
-                        }
-                        if (directionUpdates != null) {
-                            directionUpdates.accept(directionChange);
-                        }
+//                        //Peer-to-peer update
+//                        if (directionChange != null) {
+//                            model.setDirection(0, directionChange);
+//                        }
+//                        if (directionUpdates != null) {
+//                            directionUpdates.accept(directionChange);
+//                        }
                     }
                 }
                 break;
