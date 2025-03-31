@@ -258,9 +258,7 @@ public class Peer implements GameStateModel {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-
         }
-
     }
 
     public void sendUIUpdates(Direction d){
