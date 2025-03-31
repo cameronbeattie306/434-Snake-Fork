@@ -3,6 +3,7 @@ package com.example.cmpt434project;
 import javafx.application.Platform;
 import javafx.geometry.Point2D;
 
+import java.awt.*;
 import java.io.IOException;
 import java.net.*;
 import java.nio.ByteBuffer;
@@ -106,6 +107,7 @@ public class Peer implements GameStateModel {
         Point2D head = mySnake.getFirst();
         Point2D newHead = head;
 
+
         switch (direction) {
             case LEFT:
                 newHead = newHead.add(-1, 0);
@@ -119,6 +121,26 @@ public class Peer implements GameStateModel {
             case DOWN:
                 newHead = newHead.add(0, 1);
                 break;
+        }
+
+        // check for collisions with other snakes
+        double x = newHead.getX();
+        double y = newHead.getY();
+
+        // collision with other
+        for(Map.Entry<Integer, LinkedList<Point2D>> entry : otherSnakes.entrySet()) {
+
+        }
+
+        // wall collsion
+        if (x < 0 || x >= gameBoard[0].length || y < 0 || y >= gameBoard.length) {
+            // kill the snake
+            System.out.println("Hit the wall");
+        }
+
+        // self collision
+        if(mySnake.contains(newHead)){
+            System.out.println("SELF COLLISION");
         }
 
         mySnake.addFirst(newHead);
