@@ -196,7 +196,7 @@ public class Peer implements GameStateModel {
         apples.add(new Point2D(x, y));
         
         // should update apple positions
-        sendUpdate();
+//        sendUpdate();
     }
 
     void sendUpdate(){
