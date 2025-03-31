@@ -283,7 +283,7 @@ public class Peer implements GameStateModel {
                 peerDirections.put(peerPort, otherDir);
                 otherSnakes.put(peerPort, snake);
                 peerIps.put(peerPort, p.getAddress());
-
+                
                 updateGrid();
                 notifySubs();
             } catch (IOException e) {
