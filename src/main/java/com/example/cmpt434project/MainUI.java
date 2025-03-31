@@ -41,7 +41,7 @@ public class MainUI extends StackPane {
 
 
                 view = new View();
-                controller = new Controller(true);
+                controller = new Controller(false);
                 //gameLoop = new GameLoop();
 
                 controller.setModel(peer);
