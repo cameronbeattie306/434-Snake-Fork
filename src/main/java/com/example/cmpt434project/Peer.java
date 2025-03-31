@@ -31,8 +31,8 @@ public class Peer implements GameStateModel {
     HashSet<Point2D> apples;
     Random random;
     CSVInput csvLogger;
-    long lastRtt = 0;
-    int numPeers = 0;
+    long lastRtt;
+   // int numPeers = peerPorts.size();
     String mode = "Peer";
 
     public Peer(int port, List<String> ips, List<Integer> ports) {
@@ -48,12 +48,11 @@ public class Peer implements GameStateModel {
         peerDirections = new HashMap<>();
         peerIps = new HashMap<>();
         peerPorts = ports;
-        numPeers = peerPorts.size();
 
         apples = new HashSet<>();
         random = new Random(4);
 
-        csvLogger = new CSVInput("peer-"+port+".csv");
+        csvLogger = new CSVInput();
 
 
 
@@ -97,7 +96,7 @@ public class Peer implements GameStateModel {
             public void run() {
                 move();
                 sendUpdate();
-                csvLogger.log(mode,numPeers, lastRtt);
+                csvLogger.log(mode, 1, lastRtt);
             }
         }, 0, timeInterval);
     }
@@ -283,7 +282,7 @@ public class Peer implements GameStateModel {
 
                 long rtt = System.currentTimeMillis() - ackTime;
                 lastRtt = rtt;
-                System.out.println("RTT From Server: " + rtt);
+                System.out.printf("RTT From Peer: " + rtt);
 
 
 
