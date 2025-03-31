@@ -125,7 +125,7 @@ public class Peer implements GameStateModel {
 
         if(apples.contains(newHead)){
             apples.remove(newHead);
-            //spawnApple();
+            spawnApple();
         }else{
             mySnake.removeLast();
         }
