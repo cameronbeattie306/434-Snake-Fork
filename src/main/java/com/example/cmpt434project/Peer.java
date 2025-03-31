@@ -177,11 +177,20 @@ public class Peer implements GameStateModel {
     }
 
     void sendUpdate(){
-        ByteBuffer bb = ByteBuffer.allocate(1024);
+        ByteBuffer bb = ByteBuffer.allocate(2048);
 
         bb.putLong(System.currentTimeMillis());
         bb.putInt(direction.ordinal());
         bb.putInt(mySnake.size());
+        bb.putInt(apples.size());
+
+        for(Point2D apple : apples){
+            bb.putInt((int) apple.getX());
+            bb.putInt((int) apple.getY());
+
+        }
+
+
 
         for(int i = 0; i < mySnake.size(); i++){
             Point2D snake = mySnake.get(i);
@@ -209,7 +218,7 @@ public class Peer implements GameStateModel {
     }
 
     private void peerListner(){
-        byte[] info = new byte[1024];
+        byte[] info = new byte[2048];
 
         while(true){
 
@@ -220,6 +229,17 @@ public class Peer implements GameStateModel {
 
                 ByteBuffer bb = ByteBuffer.wrap(p.getData());
                 long timer = bb.getLong();
+
+                int Allapples = bb.getInt();
+                HashSet<Point2D> peerApples = new HashSet<>();
+                for(int i = 0; i < Allapples; i++) {
+                    int x = bb.getInt();
+                    int y = bb.getInt();
+                    peerApples.add(new Point2D(x, y));
+                }
+                apples = peerApples;
+
+
 
                 try{
                     ByteBuffer ack = ByteBuffer.allocate(8);
@@ -280,7 +300,7 @@ public class Peer implements GameStateModel {
 
                 long rtt = System.currentTimeMillis() - ackTime;
                 lastRtt = rtt;
-                System.out.printf("RTT From Peer: " + rtt);
+                System.out.println("RTT From Peer:" + rtt);
 
 
 
