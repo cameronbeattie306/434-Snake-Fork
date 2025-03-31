@@ -38,7 +38,7 @@ public class MainUI extends StackPane {
             case "peer":
                 System.out.println("IN PEER");
                 Peer peer = new Peer(ports.get(0), ips, ports.subList(1, ports.size()));
-                peer.start();
+
 
                 view = new View();
                 controller = new Controller(true);
@@ -46,17 +46,20 @@ public class MainUI extends StackPane {
 
                 controller.setModel(peer);
                 view.setModel(peer);
-
-                view.setupEvents(controller);
                 peer.setSubscriber(view);
 
+                view.setupEvents(controller);
+                this.getChildren().add(view);
+
+                peer.start();
                 peer.notifySubs();
 
                 //gameLoop.start();
 
-                controller.setDirectionUpdates(peer::sendUpdate);
+                controller.setDirectionUpdates(peer::sendUIUpdates);
 
-                this.getChildren().add(view);
+
+
                 // setup peer
                 break;
             case "host":
