@@ -8,9 +8,12 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class Main extends Application {
+
+    LinkedList<Integer> seenPorts = new LinkedList<>();
 
     public void checkPort(String port){
         try{
@@ -21,6 +24,11 @@ public class Main extends Application {
                         " please ensure ports are between 30000 and 40000");
                 System.exit(1);
             }
+            if(seenPorts.contains(numPort)){
+                System.out.println("You may not have duplicate ports.");
+                System.exit(1);
+            }
+            seenPorts.add(numPort);
         } catch (Exception e){
             System.out.println("Error when parsing ports");
             System.exit(1);
@@ -46,7 +54,7 @@ public class Main extends Application {
 
         switch(mode){
             case "peer":
-                if(args.size() < 4 && args.size()-2 % 2 != 0){
+                if(args.size() < 4 || (args.size() - 2)  % 2 != 0){
                     System.out.println("Usage: ./run.sh peer myPort IP1 port1 ...");
                     System.exit(1);
                 }
