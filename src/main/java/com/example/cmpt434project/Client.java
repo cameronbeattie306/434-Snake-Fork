@@ -66,6 +66,15 @@ public class Client implements GameStateModel {
             try {
                 receivePacket = new DatagramPacket(receive, receive.length);
                 mysocket.receive(receivePacket);
+
+                // sending ack
+                ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
+                long timer = bb.getLong();
+                bb.putLong(timer);
+                byte[] ackbytes = bb.array();
+                DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                mysocket.send(ackPacket);
+
             }
             catch(Exception e){
                 System.out.println("Error while receiving packet: " + e);
@@ -202,6 +211,8 @@ public class Client implements GameStateModel {
                 long rtt = System.currentTimeMillis() - ackTime;
 
                 System.out.println("RTT From Server: " + rtt);
+
+
 
 
             } catch (IOException e) {
