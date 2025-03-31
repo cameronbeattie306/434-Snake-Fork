@@ -4,8 +4,6 @@ import javafx.application.Platform;
 import javafx.geometry.Point2D;
 
 import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.util.*;
 

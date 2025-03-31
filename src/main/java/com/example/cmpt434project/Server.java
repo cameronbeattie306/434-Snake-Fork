@@ -59,7 +59,6 @@ public class Server {
 
                 if (x >= 0 && x < gameBoard[0].length && y >= 0 && y < gameBoard.length) {
                     gameBoard[y][x] = snake.getKey();
-//                    System.out.println(x + " " + y);
                 }
             }
         }
@@ -174,7 +173,6 @@ public class Server {
         }
 
         for (Map.Entry<Integer, Direction> entry : directions.entrySet()) {
-
             try {
                 DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
                 socket.send(send);
@@ -305,7 +303,6 @@ public class Server {
                 DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
                 socket.receive(ack);
 
-
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
                 int msgtype = bb.getInt();
                 if(msgtype == 1) {
@@ -319,8 +316,6 @@ public class Server {
                 System.out.println("failed to recieve" + e);
                 System.exit(1);
             }
-
-
         }
     }
 }

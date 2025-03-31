@@ -3,7 +3,6 @@ package com.example.cmpt434project;
 import javafx.application.Platform;
 import javafx.geometry.Point2D;
 
-import java.awt.*;
 import java.io.IOException;
 import java.net.*;
 import java.nio.ByteBuffer;

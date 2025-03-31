@@ -3,18 +3,38 @@ package com.example.cmpt434project;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import org.w3c.dom.ls.LSOutput;
 
 import java.io.IOException;
-import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class Main extends Application {
 
+    public void checkPort(String port){
+        try{
+            int numPort = Integer.parseInt(port);
+            if(numPort < 1024 || numPort > 65535){
+                System.out.println("Ensure ports are between 1024 and 65535.");
+                System.out.println("If you are on the universities Linux machines" +
+                        " please ensure ports are between 30000 and 40000");
+                System.exit(1);
+            }
+        } catch (Exception e){
+            System.out.println("Error when parsing ports");
+            System.exit(1);
+        }
+    }
+
+    public void checkIP(String ip){
+        try {
+            InetAddress.getByName(ip); // Throws exception if invalid
+        } catch (UnknownHostException e) {
+            System.out.println("Ensure you are providing a valid IP address.");
+            System.exit(1);
+        }
+    }
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -22,35 +42,49 @@ public class Main extends Application {
         List<String> ips = new ArrayList<>();
         List<String> args = getParameters().getRaw();
 
-        // TODO: input checking
-        // if mode == server, should just have port
-        // if mode == client, should have port, and serverport
-        // if mode == peer, should have port and a list of ports for the number of players
-
         String mode = args.get(0);
 
         switch(mode){
             case "peer":
+                if(args.size() < 4 && args.size()-2 % 2 != 0){
+                    System.out.println("Usage: ./run.sh peer myPort IP1 port1 ...");
+                    System.exit(1);
+                }
                 for(int i = 1; i < args.size(); i++){
                     if(i % 2 == 0){
+                        checkIP(args.get(i));
                         ips.add(args.get(i));
                     }
                     else{
+                        checkPort(args.get(i));
                         ports.add(Integer.parseInt(args.get(i)));
                     }
                 }
                 break;
             case "client", "guest":
+                if(args.size() != 4){
+                    System.out.println("Usage: ./run.sh " + mode + " myPort " +
+                            (mode.equals("client") ? "serverIP serverPort" : "hostIP hostPort"));
+                    System.exit(1);
+                }
                 // my port
+                checkPort(args.get(1));
                 ports.add(Integer.parseInt(args.get(1)));
 
                 // ip to connect
+                checkIP(args.get(2));
                 ips.add(args.get(2));
 
                 // port to connect
+                checkPort(args.get(3));
                 ports.add(Integer.parseInt(args.get(3)));
                 break;
             case "server", "host":
+                if(args.size() != 2){
+                    System.out.println("Usage: ./run.sh " + mode + " myPort");
+                    System.exit(1);
+                }
+                checkPort(args.get(1));
                 ports.add(Integer.parseInt(args.get(1)));
                 break;
             default:
@@ -77,7 +111,6 @@ public class Main extends Application {
     *   mode: peer, client, server
     *   port
     *   port(s) to send to
-    *   might need numPlayers
     */
     public static void main(String[] args) {
 
