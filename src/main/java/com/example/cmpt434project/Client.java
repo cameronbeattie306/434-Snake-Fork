@@ -8,6 +8,7 @@ public class Client implements GameStateModel {
 
     int port;
     int serverPort;
+    long lastRtt;
     Direction direction;
     Direction lastDirection;
 
@@ -70,10 +71,16 @@ public class Client implements GameStateModel {
                 // sending ack
                 ByteBuffer bb = ByteBuffer.wrap(receivePacket.getData());
                 long timer = bb.getLong();
-                bb.putLong(timer);
-                byte[] ackbytes = bb.array();
-                DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
-                mysocket.send(ackPacket);
+
+                try {
+                    ByteBuffer ackBuffer = ByteBuffer.allocate(8);
+                    ackBuffer.putLong(timer);
+                    byte[] ackbytes = ackBuffer.array();
+                    DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                    mysocket.send(ackPacket);
+                }catch (IOException e){
+                    throw new IOException("Exception thrown in receiveFromServer: " + e);
+                }
 
             }
             catch(Exception e){
@@ -118,11 +125,11 @@ public class Client implements GameStateModel {
 
     private void tellServer() {
         // send to server
-       long timer = System.currentTimeMillis();
         ByteBuffer bb = ByteBuffer.allocate(12);
         System.out.println("SENDING: " + direction + " = " + direction.ordinal());
+        bb.putLong(System.currentTimeMillis());
         bb.putInt(direction.ordinal());
-        bb.putLong(timer);
+
 
         buf = bb.array();
 
@@ -197,7 +204,7 @@ public class Client implements GameStateModel {
 
 
     private void ackListener() {
-        byte[] ackBuf = new byte[8];
+        byte[] ackBuf = new byte[16];
 
         while (true) {
 
@@ -207,8 +214,9 @@ public class Client implements GameStateModel {
 
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
                 long ackTime = bb.getLong();
-
                 long rtt = System.currentTimeMillis() - ackTime;
+
+                lastRtt = rtt;
 
                 System.out.println("RTT From Server: " + rtt);
 
