@@ -194,6 +194,9 @@ public class Peer implements GameStateModel {
             y = random.nextInt(gameBoard.length);
         } while (gameBoard[y][x] != 0);
         apples.add(new Point2D(x, y));
+        
+        // should update apple positions
+        sendUpdate();
     }
 
     void sendUpdate(){
