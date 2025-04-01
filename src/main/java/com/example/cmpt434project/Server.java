@@ -31,6 +31,7 @@ public class Server {
             ip = InetAddress.getLocalHost();
         } catch (Exception e) {
             System.out.println("Could not get local host " + e);
+            System.exit(1);
         }
         gameBoard = new int[40][40];
         directions = new HashMap<>();
@@ -177,7 +178,7 @@ public class Server {
                 socket.send(send);
 
             } catch (Exception e) {
-                System.out.println("Exception thrown when sending direction " + e);
+                System.out.println("Exception thrown when sending game state " + e);
             }
         }
     }
@@ -204,10 +205,13 @@ public class Server {
                     long timer = bb.getLong();
 
                     try {
-                        // sending ack
+                        // sending ACK
+                        ack.putInt(1);
                         ack.putLong(timer);
                         byte[] ackbytes = ack.array();
-                        DatagramPacket ackPacket = new DatagramPacket(ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort());
+                        DatagramPacket ackPacket = new DatagramPacket(
+                                ackbytes, ackbytes.length, receivePacket.getAddress(), receivePacket.getPort()
+                        );
                         socket.send(ackPacket);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
@@ -233,7 +237,6 @@ public class Server {
 
                         // dead but gave input... RESPAWN >:)
                         if (shouldRespawn.get(receivePacket.getPort())) {
-                            System.out.println("RESPAWN\n");
                             isAlive.put(receivePacket.getPort(), Boolean.TRUE);
                             snakes.put(receivePacket.getPort(), new LinkedList<>());
                             snakes.get(receivePacket.getPort()).add(new Point2D(0, 0));
@@ -244,7 +247,6 @@ public class Server {
                     } catch (Exception e) {
                         System.out.println("Exception thrown when getting direction: " + e);
                     }
-                    receive = new byte[1024];
                 }
                 // received an ack from client
                 else if (msgtype == 1) {
@@ -253,9 +255,10 @@ public class Server {
 
                     long rtt = System.currentTimeMillis() - ackTime;
                     lastRtt = rtt;
-                    System.out.println("RTT From Server back to Client: " + rtt);
+                    System.out.println("Server received ack from client with RTT: " + rtt);
                 }
 
+                receive = new byte[1024];
             }
         } catch (IOException e) {
             System.out.println(e);
@@ -287,6 +290,7 @@ public class Server {
             }
         }, 0, timeInterval);
     }
+
     protected void runSender(){
         int timeInterval = 125;
         new Timer().scheduleAtFixedRate(new TimerTask() {
