@@ -20,6 +20,7 @@ public class Server {
     InetAddress ip;
     int port;
     long lastRtt;
+    CSVInput csvLogger;
     /* maps port to direction */
     HashMap<Integer, Direction> directions;
     HashMap<Integer, InetAddress> ips;
@@ -41,6 +42,7 @@ public class Server {
         isAlive = new HashMap<>();
         ips = new HashMap<>();
         shouldRespawn = new HashMap<>();
+        csvLogger = new CSVInput();
 
         spawnApple();
     }
@@ -257,6 +259,7 @@ public class Server {
 
                     long rtt = System.currentTimeMillis() - ackTime;
                     lastRtt = rtt;
+
                     System.out.println("Server received ack from client with RTT: " + rtt);
                 }
 
@@ -299,6 +302,7 @@ public class Server {
             @Override
             public void run() {
                 notifyClients();
+                csvLogger.log("Server", 1, lastRtt);
             }
         }, 0, timeInterval);
     }
