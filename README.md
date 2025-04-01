@@ -2,8 +2,7 @@
 
 ## Authors: Cameron Beattie & Trushank Lakdawala
 
-Using the classic arcade game Snake this project aims to show the difference of latency and round trip time for 3 common multiplayer game
-networking implementations:
+Using the classic arcade game Snake this project aims to show the difference of latency and round trip time for 3 common multiplayer game networking implementations:
 
 ### Client/Server
 
@@ -13,16 +12,14 @@ networking implementations:
 
 ### Host-based peer to peer
 
-- There is a dedicated host player that receives messages from guests, and sends back the state after each change to all
-  guests.
+- There is a dedicated host player that receives messages from guests, and sends back the state after each change to all guests.
 - The host is a player, and has their own game state
 - Guests connect to the host exactly the same as clients would the server
 
 ### Distributed Peer to Peer
 
 - Each peer sends their movements to all other peers
-- Peers are responsible for sending their direction to other players. Each player must keep their game state up to date
-  based on other players' direction.
+- Peers are responsible for sending their direction to other players. Each player must keep their game state up to date based on other players' direction.
 - Each peer must also send the location of the "apple" to one another
 - This implementation is likely to lead to de-sync
 
@@ -160,22 +157,26 @@ Use the `./run.sh` script to run the program with command line arguments on Linu
 
 ## Client/Server
 
-- As previously mentioned the heavy load on the server can sometimes cause lagging and slight de-syncing.
+- As previously mentioned the heavy load on the server can sometimes cause lagging, but clients remain in sync and consistent.
 - Although the server holds well with multiple players most of the time.
 - The apple spawning synchronization with all players is more accurately displayed in this protocol.
 
 ## Host-based Peer-to-Peer
 
 - The successes and challenges were quite similar to Client/Server because of the similar implementation.
-- Although if the Host was a player it would have the issue of the player 1 handling a lot of work which would bog down performance for all
+- Although if the Host was a player it would have the issue of the player 1 handling a lot of work which would bog down performance for all.
 
-# Distributed Peer-to-Peer
+## Distributed Peer-to-Peer
 
 - The success of this protocol was that it worked for more than 2 players.
 - Each player ended up sending position, direction and the apple's spawn location to all the other peer players.
 - Although this caused numerous amounts of de-synchronization issues where snakes would not be in the same position on all screens.
 - Sometimes snake directions would not be inputted as quickly.
 - At times another apple would spawn in if a new player joined or the apple would disappear altogether making the game more like square instead of snake!
+
+## Overal
+
+- We believe we mostly successfully implemented and investigated these 3 architectures. We have a better understanding of the networking implications and know more about the difficulties of distributed peer to peer systems. With more time and more experience programming in these architectures, we believe we could fully complete the peer to peer implementation making use of synchronization strategies to maintain a consistent game state.
 
 # Contributions
 
