@@ -249,6 +249,11 @@ public class Server {
                 // received an ack from client
                 else if (msgtype == 1) {
                     // TODO: write results here
+                    long ackTime = bb.getLong();
+
+                    long rtt = System.currentTimeMillis() - ackTime;
+                    lastRtt = rtt;
+                    System.out.println("RTT From Server back to Client: " + rtt);
                 }
 
             }
@@ -279,6 +284,14 @@ public class Server {
             @Override
             public void run() {
                 move();
+            }
+        }, 0, timeInterval);
+    }
+    protected void runSender(){
+        int timeInterval = 125;
+        new Timer().scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
                 notifyClients();
             }
         }, 0, timeInterval);
@@ -286,34 +299,8 @@ public class Server {
 
     public void start() {
         new Thread(() -> startSocket(port)).start();
-        new Thread(() -> ackListener());
         new Thread(this::runGameClock).start();
-
-    }
-
-    private void ackListener() {
-        byte[] ackBuf = new byte[16];
-
-        while (true) {
-
-            try {
-                DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
-                socket.receive(ack);
-
-                ByteBuffer bb = ByteBuffer.wrap(ack.getData());
-                int msgtype = bb.getInt();
-                if (msgtype == 1) {
-                    long ackTime = bb.getLong();
-
-                    long rtt = System.currentTimeMillis() - ackTime;
-                    lastRtt = rtt;
-                    System.out.println("RTT From Server back to Client: " + rtt);
-                }
-            } catch (IOException e) {
-                System.out.println("failed to recieve" + e);
-                System.exit(1);
-            }
-        }
+        new Thread(this::runSender).start();
     }
 }
 

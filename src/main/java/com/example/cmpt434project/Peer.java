@@ -314,7 +314,7 @@ public class Peer implements GameStateModel {
                     updateGrid();
                     notifySubs();
                 } else if (messageType == 1) {
-                    // TODO: Ack receive behaviour
+                    // Receive an ACK
                     long ackTime = bb.getLong();
 
                     long rtt = System.currentTimeMillis() - ackTime;
