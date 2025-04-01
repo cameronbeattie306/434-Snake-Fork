@@ -20,10 +20,12 @@ public class Client implements GameStateModel {
     DatagramPacket receivePacket = null;
     byte[] receive; // game board we receive
     Subscriber subscriber;
+    CSVInput csvLogger;
 
     public Client(int port, String ip, int serverPort) {
         this.port = port;
         this.serverPort = serverPort;
+        this.csvLogger = new CSVInput();
 
         direction = Direction.RIGHT;
 
@@ -90,6 +92,8 @@ public class Client implements GameStateModel {
                     // received an ack
                     long ackTime = bb.getLong();
                     long rtt = System.currentTimeMillis() - ackTime;
+
+                    csvLogger.log("Client", 1, rtt);
 
                     lastRtt = rtt;
 
