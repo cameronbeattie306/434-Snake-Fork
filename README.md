@@ -1,7 +1,7 @@
 # 434-project: Snake!!
 ## Authors: Cameron  Beattie & Trushank Lakdawala 
 
-This project aims to show the difference of latency and round trip time for 3 common multiplayer game 
+Using the classic arcade game Snake this project aims to show the difference of latency and round trip time for 3 common multiplayer game 
 networking implementations:
 
 ### Client/Server
@@ -82,7 +82,7 @@ make
 - Peers control their own state, and only distribute their own location and direction of travel.
 
 # Input Checking
-# Characteristics And Limitations
+# Characteristic and Limitations
 ## Client/Server
 - There is a lot of network traffic. Sending the game board to all connected clients is very expensive.
 - Clients have significantly less work to do, and are therefore very lightweight.
@@ -99,6 +99,7 @@ the state.
 a peer receives from another they must perform the logic to move their own snake and all other snakes.
 - When a snake eats an apple, the changes to the game state need to be propagated to all other peers.
 This complicates the network code which causes de-syncing.
+- At times with more than 2 players de-synchronization can become severe. 
 
 # Network Traffic 
 ## Client/Server
@@ -112,3 +113,36 @@ This complicates the network code which causes de-syncing.
 - This architecture sends an ack everytime the peer sends an update for its directions.
 - So it is always sending an ack to all the surrounding Peers. 
 - It is then always accepting the acks from a listener from all peers and comparing system time in milliseconds now to get the RTT.
+
+# Successes & Challenges 
+## Client/Server
+- As previously mentioned the heavy load on the server can sometimes cause lagging and slight de-syncing. 
+- Although the server holds well with multiple players most of the time. 
+- The apple spawning synchronization with all players is more accurately displayed in this protocol.
+## Host-based Peer-to-Peer
+- The successes and challenges were quite similar to Client/Server because of the similar implementation. 
+- Although if the Host was a player it would have the issue of the player 1 handling a lot of work which would bog down performance for all
+# Distributed Peer-to-Peer
+- The success of this protocol was that it worked for more than 2 players. 
+- Each player ended up sending position, direction and the apple's spawn location to all the other peer players.
+- Although this caused numerous amounts of de-synchronization issues where snakes would not be in the same position on all screens. 
+- Sometimes snake directions would not be inputted as quickly. 
+- At times another apple would spawn in if a new player joined or the apple would disappear altogether making the game more like square instead of snake! 
+
+
+# Contributions
+## Cameron Beattie 
+- Created the basic framework of the snake game 
+- Implemented Server/Client protocol 
+- Implemented Host file for Host/Guest protocol
+- Created run.sh and Makefile for compilation 
+- Documented experimentation into graphs and report
+- Pair programming with Trushank
+- Testing for all 3 network implementations
+## Trushank Lakdawala 
+- Implemented Distributed Peer-to-Peer implementation
+- Implemented ack sending and receiving for all protocols
+- Implemented CSV Logging for all protocols 
+- Documentation for README 
+- Pair programming with Cameron
+- Testing for all 3 network implementations 
