@@ -293,7 +293,7 @@ public class Server {
         }, 0, timeInterval);
     }
 
-    protected void runSender(){
+    protected void runSender() {
         int timeInterval = 125;
         new Timer().scheduleAtFixedRate(new TimerTask() {
             @Override

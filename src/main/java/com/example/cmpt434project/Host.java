@@ -5,7 +5,8 @@ import javafx.geometry.Point2D;
 
 import java.net.DatagramPacket;
 import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.LinkedList;
+import java.util.Map;
 
 public class Host extends Server implements GameStateModel {
     Direction lastDirection;
@@ -50,7 +51,7 @@ public class Host extends Server implements GameStateModel {
 
         for (Map.Entry<Integer, Direction> entry : directions.entrySet()) {
             // dont need to send port to itself
-            if(!entry.getKey().equals(port)) {
+            if (!entry.getKey().equals(port)) {
                 try {
                     DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
                     socket.send(send);
@@ -73,8 +74,7 @@ public class Host extends Server implements GameStateModel {
     }
 
     @Override
-    public void notifySubs()
-    {
+    public void notifySubs() {
         Platform.runLater(() -> subscriber.notified());
     }
 
@@ -94,7 +94,7 @@ public class Host extends Server implements GameStateModel {
 
 
         // dead but gave input... RESPAWN >:)
-        if(shouldRespawn.get(port)) {
+        if (shouldRespawn.get(port)) {
             System.out.println("RESPAWN\n");
             isAlive.put(port, Boolean.TRUE);
             snakes.put(port, new LinkedList<>());

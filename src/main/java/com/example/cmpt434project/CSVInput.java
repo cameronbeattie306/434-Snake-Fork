@@ -5,7 +5,7 @@ import java.io.IOException;
 
 public class CSVInput {
 
-    private String fileName;
+    private final String fileName;
 
     public CSVInput() {
         this.fileName = "data.csv";
@@ -23,7 +23,7 @@ public class CSVInput {
 
     public void log(String mode, int numberOfPlayers, double rtt) {
 
-        try{
+        try {
 
             FileWriter writer = new FileWriter(fileName, true);
             writer.write(mode + "," + numberOfPlayers + "," + rtt + "\n");

@@ -107,6 +107,8 @@ public class Client implements GameStateModel {
             int cols = grid[0].length;
 
             ByteBuffer buffer = ByteBuffer.wrap(receive);
+
+            // just consume these
             int type = buffer.getInt();
             long timer = buffer.getLong();
 
