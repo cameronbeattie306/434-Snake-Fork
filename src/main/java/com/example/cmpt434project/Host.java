@@ -38,11 +38,11 @@ public class Host extends Server implements GameStateModel {
 
     @Override
     public void notifyClients() {
-        // The host does not need to send packets to itself, as it already has the game state.
-        /* need to send byte array of grid to each port */
-        byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4];
+        byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4 + 12];
 
         ByteBuffer buffer = ByteBuffer.wrap(sendBytes);
+        buffer.putInt(0); // normal message
+        buffer.putLong(System.currentTimeMillis()); // current time
         for (int[] row : gameBoard) {
             for (int value : row) {
                 buffer.putInt(value);
@@ -50,15 +50,12 @@ public class Host extends Server implements GameStateModel {
         }
 
         for (Map.Entry<Integer, Direction> entry : directions.entrySet()) {
-            // dont need to send port to itself
-            if (!entry.getKey().equals(port)) {
-                try {
-                    DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
-                    socket.send(send);
+            try {
+                DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
+                socket.send(send);
 
-                } catch (Exception e) {
-                    System.out.println("Exception thrown when sending direction " + e);
-                }
+            } catch (Exception e) {
+                System.out.println("Exception thrown when sending game state " + e);
             }
         }
     }

@@ -14,7 +14,6 @@ public class CSVInput {
         title = title +"-" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
         this.fileName = title + ".csv";
 
-
         try {
             FileWriter writer = new FileWriter(fileName, true);
             writer.write("mode,numberOfPlayers,rtt\n");
@@ -22,13 +21,11 @@ public class CSVInput {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     public void log(String mode, int numberOfPlayers, double rtt) {
 
         try {
-
             FileWriter writer = new FileWriter(fileName, true);
 
             writer.write(mode + "," + numberOfPlayers + "," + rtt + "\n");
@@ -36,8 +33,5 @@ public class CSVInput {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
-
     }
-
 }
