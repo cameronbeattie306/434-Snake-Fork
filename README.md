@@ -1,13 +1,13 @@
-# 434-project
-## Cameron, Trushank Lakdawala
+# 434-project: Snake!!
+## Authors: Cameron  Beattie & Trushank Lakdawala 
 
-This project will help show the difference between 3 common multiplayer game 
+This project aims to show the difference of latency and round trip time for 3 common multiplayer game 
 networking implementations:
 
 ### Client/Server
 - There is a dedicated server that receives messages from clients, and sends back the state after each change to all clients.
 - The client simply sends their desired movements to the server and awaits the new game state.
-
+- The server has to hold the synchronous job of the apples location
 ### Host-based peer to peer
 - There is a dedicated host player that receives messages from guests, and sends back the state after each change to all 
 guests.
@@ -17,7 +17,8 @@ guests.
 ### Distributed Peer to Peer
 - Each peer sends their movements to all other peers
 - Peers are responsible for sending their direction to other players. Each player must keep their game state up to date
-based on other players direction.
+based on other players' direction.
+- Each peer must also send the location of the "apple" to one another
 - This implementation is likely to lead to de-sync
 
 # Set-Up
@@ -93,8 +94,21 @@ make
 - Similar to Client/Server, this implementation has consistency built in, as only 1 person is in charge of maintaining 
 the state.
 ## Distributed Peer-to-Peer
-- This artchitecture has the most complicated network code. 
-- There is no built-in synchronization for this architecture. Each peer only sends their direction and location, so when
+- This architecture has the most complicated network code. 
+- There is no built-in synchronization for this architecture. Each peer only sends their direction, location and apple position, so when
 a peer receives from another they must perform the logic to move their own snake and all other snakes.
 - When a snake eats an apple, the changes to the game state need to be propagated to all other peers.
-This complicates the network code. 
+This complicates the network code which causes de-syncing.
+
+# Network Traffic 
+## Client/Server
+- When the client sends the server a message it sends along the system time in milliseconds. 
+- Which then the server receives and compares it to the system time now which returns the rtt from client to server.
+- Then the server gets the system time now in milliseconds it sends it to the client.
+- The client then takes the given time and compares it to the system time now and then gives the rtt from server to client
+## Host-based Peer-to-Peer
+- The Host ack sending/receiving is exactly the same as Client/Sever since it extends the server. Yet the host does not send to itself
+## Distributed Peer-to-Peer
+- This architecture sends an ack everytime the peer sends an update for its directions.
+- So it is always sending an ack to all the surrounding Peers. 
+- It is then always accepting the acks from a listener from all peers and comparing system time in milliseconds now to get the RTT.
