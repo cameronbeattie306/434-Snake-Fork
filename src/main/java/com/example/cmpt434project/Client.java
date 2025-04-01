@@ -37,7 +37,7 @@ public class Client implements GameStateModel {
             mysocket = new DatagramSocket(port);
             ip = InetAddress.getByName(stringIP);
             buf = new byte[1024];
-            receive = new byte[gameH * gameW * 4];
+            receive = new byte[gameH * gameW * 4 + 12];
 
         } catch (SocketException e) {
             System.out.println("Exception thrown when creating local socket " + e);

@@ -51,9 +51,10 @@ public class Host extends Server implements GameStateModel {
 
         for (Map.Entry<Integer, Direction> entry : directions.entrySet()) {
             try {
-                DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
-                socket.send(send);
-
+                if(!entry.getKey().equals(port)) {
+                    DatagramPacket send = new DatagramPacket(sendBytes, sendBytes.length, ips.get(entry.getKey()), entry.getKey());
+                    socket.send(send);
+                }
             } catch (Exception e) {
                 System.out.println("Exception thrown when sending game state " + e);
             }
