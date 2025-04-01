@@ -2,7 +2,7 @@
 
 # Set JavaFX path
 
-JAVAFX_PATH="javafx-sdk-21.0.2/lib"
+JAVAFX_PATH="javafx-sdk-21/lib"
 
 
 # Run the JavaFX application with arguments

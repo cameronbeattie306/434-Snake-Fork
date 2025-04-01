@@ -10,6 +10,11 @@ import java.nio.ByteBuffer;
 import java.util.*;
 
 public class Server {
+    protected HashMap<Integer, LinkedList<Point2D>> snakes;
+    protected HashSet<Point2D> apples = new HashSet<>();
+    protected Random random;
+    protected HashMap<Integer, Boolean> isAlive;
+    protected HashMap<Integer, Boolean> shouldRespawn;
     // needs state, direction buffer for each snake
     DatagramSocket socket;
     InetAddress ip;
@@ -18,13 +23,7 @@ public class Server {
     /* maps port to direction */
     HashMap<Integer, Direction> directions;
     HashMap<Integer, InetAddress> ips;
-
     int[][] gameBoard;
-    protected HashMap<Integer, LinkedList<Point2D>> snakes;
-    protected HashSet<Point2D> apples = new HashSet<>();
-    protected Random random;
-    protected HashMap<Integer, Boolean> isAlive;
-    protected HashMap<Integer, Boolean> shouldRespawn;
 
     Server(int port) {
         this.port = port;
@@ -35,7 +34,7 @@ public class Server {
         }
         gameBoard = new int[40][40];
         directions = new HashMap<>();
-        snakes = new HashMap<>(); // TODO: new linked list of points on new port
+        snakes = new HashMap<>();
         apples = new HashSet<>();
         random = new Random();
         isAlive = new HashMap<>();
@@ -201,7 +200,7 @@ public class Server {
                 int msgtype = bb.getInt();
 
                 // message
-                if(msgtype == 0){
+                if (msgtype == 0) {
                     long timer = bb.getLong();
 
                     try {
@@ -218,9 +217,7 @@ public class Server {
 
                     Direction direction1 = Direction.values()[getdirection];
                     System.out.println("RECEIVED: " + direction1.toString());
-
                     System.out.println("Bytes recived by Server: " + receive.length);
-
 
                     try {
                         Direction direction = direction1;
@@ -245,13 +242,13 @@ public class Server {
 
                         directions.put(receivePacket.getPort(), direction);
                     } catch (Exception e) {
-                        System.out.println("Exception thrown when getting direction: " + e.toString());
+                        System.out.println("Exception thrown when getting direction: " + e);
                     }
                     receive = new byte[1024];
                 }
-                // ack
-                else if(msgtype == 1){
-
+                // received an ack from client
+                else if (msgtype == 1) {
+                    // TODO: write results here
                 }
 
             }
@@ -305,7 +302,7 @@ public class Server {
 
                 ByteBuffer bb = ByteBuffer.wrap(ack.getData());
                 int msgtype = bb.getInt();
-                if(msgtype == 1) {
+                if (msgtype == 1) {
                     long ackTime = bb.getLong();
 
                     long rtt = System.currentTimeMillis() - ackTime;

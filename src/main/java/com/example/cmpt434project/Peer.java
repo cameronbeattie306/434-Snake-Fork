@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.net.*;
 import java.nio.ByteBuffer;
 import java.util.*;
-import java.util.List;
 
 public class Peer implements GameStateModel {
 
@@ -35,7 +34,7 @@ public class Peer implements GameStateModel {
     Random random;
     CSVInput csvLogger;
     long lastRtt;
-   // int numPeers = peerPorts.size();
+    // int numPeers = peerPorts.size();
     String mode = "Peer";
 
     public Peer(int port, List<String> ips, List<Integer> ports) {
@@ -45,7 +44,7 @@ public class Peer implements GameStateModel {
         this.lastDirection = Direction.RIGHT;
 
         mySnake = new LinkedList<>();
-        mySnake.add(new Point2D(0,0));
+        mySnake.add(new Point2D(0, 0));
 
         otherSnakes = new HashMap<>();
         peerDirections = new HashMap<>();
@@ -64,8 +63,8 @@ public class Peer implements GameStateModel {
             throw new RuntimeException(e);
         }
 
-        for(int i = 0; i < ips.size(); i++){
-            try{
+        for (int i = 0; i < ips.size(); i++) {
+            try {
                 InetAddress ip = InetAddress.getByName(ips.get(i));
                 int portNum = ports.get(i);
                 peerIps.put(portNum, ip);
@@ -76,10 +75,9 @@ public class Peer implements GameStateModel {
         spawnApple();
     }
 
-    public void start(){
+    public void start() {
         new Thread(this::peerListner).start();
         new Thread(this::runGameClock).start();
-        new Thread(this::ackListener).start();
     }
 
     protected void runGameClock() {
@@ -121,7 +119,6 @@ public class Peer implements GameStateModel {
             // collision with other
             for (Map.Entry<Integer, LinkedList<Point2D>> entry : otherSnakes.entrySet()) {
                 if (entry.getValue().contains(newHead)) {
-                    System.out.println("OTHER COLLISION");
                     isDead = true;
                     return;
                 }
@@ -130,14 +127,12 @@ public class Peer implements GameStateModel {
             // wall collsion
             if (x < 0 || x >= gameBoard[0].length || y < 0 || y >= gameBoard.length) {
                 // kill the snake
-                System.out.println("Hit the wall");
                 isDead = true;
                 return;
             }
 
             // self collision
             if (mySnake.contains(newHead)) {
-                System.out.println("SELF COLLISION");
                 isDead = true;
                 return;
             }
@@ -147,7 +142,6 @@ public class Peer implements GameStateModel {
             if (apples.contains(newHead)) {
                 apples.remove(newHead);
                 eatenApple = newHead;
-                System.out.printf("Ate " + eatenApple.getX() + " " + eatenApple.getY());
                 spawnApple();
             } else {
                 mySnake.removeLast();
@@ -158,6 +152,7 @@ public class Peer implements GameStateModel {
             lastDirection = direction;
         }
     }
+
     public void updateGrid() {
         for (int i = 0; i < gameBoard.length; i++) {
             for (int j = 0; j < gameBoard[0].length; j++) {
@@ -172,7 +167,7 @@ public class Peer implements GameStateModel {
             gameBoard[y][x] = port;
         }
 
-        for(Map.Entry<Integer, LinkedList<Point2D>> entry : otherSnakes.entrySet()){
+        for (Map.Entry<Integer, LinkedList<Point2D>> entry : otherSnakes.entrySet()) {
             LinkedList<Point2D> othaSnake = entry.getValue();
             for (int i = 0; i < othaSnake.size(); i++) {
                 Point2D p = othaSnake.get(i);
@@ -196,16 +191,15 @@ public class Peer implements GameStateModel {
             y = random.nextInt(gameBoard.length);
         } while (gameBoard[y][x] != 0);
         apples.add(new Point2D(x, y));
-        
+
         // should update apple positions
         sendUpdate();
-        System.out.println("Apple at: " + x + " " + y);
     }
 
-    void sendUpdate(){
-        if(!actuallyDead) {
-            ByteBuffer bb = ByteBuffer.allocate(2048);
-
+    void sendUpdate() {
+        if (!actuallyDead) {
+            ByteBuffer bb = ByteBuffer.allocate(2052);
+            bb.putInt(0); // Normal Message
             bb.putLong(System.currentTimeMillis());
             bb.putInt(direction.ordinal());
             bb.putInt(mySnake.size()); // number of snake parts
@@ -217,11 +211,10 @@ public class Peer implements GameStateModel {
             }
 
             // eaten apple
-            if(eatenApple != null){
+            if (eatenApple != null) {
                 bb.putDouble(eatenApple.getX());
                 bb.putDouble(eatenApple.getY());
-            }
-            else{
+            } else {
                 bb.putDouble(-1);
                 bb.putDouble(-1);
             }
@@ -245,109 +238,92 @@ public class Peer implements GameStateModel {
                     throw new RuntimeException(e);
                 }
             }
-            if(isDead){
+            if (isDead) {
                 actuallyDead = true;
             }
         }
     }
 
-    private void peerListner(){
-        byte[] info = new byte[2048];
+    private void peerListner() {
+        byte[] info = new byte[2052];
 
-        while(true){
+        while (true) {
             try {
                 DatagramPacket p = new DatagramPacket(info, info.length);
                 socket.receive(p);
 
                 ByteBuffer bb = ByteBuffer.wrap(p.getData());
-                long timer = bb.getLong();
+                int messageType = bb.getInt(); // did we receive an ack or normal message?
+                if (messageType == 0) {
+                    long timer = bb.getLong();
 
-                try{
-                    ByteBuffer ack = ByteBuffer.allocate(8);
-                    ack.putLong(timer);
-                    byte[] ackBytes = ack.array();
-                    DatagramPacket ackpack = new DatagramPacket(ackBytes, ackBytes.length, p.getAddress(), p.getPort());
-                    socket.send(ackpack);
+                    try {
+                        // SENDING ACK
+                        ByteBuffer ack = ByteBuffer.allocate(12);
+                        ack.putInt(1); // sending an ack
+                        ack.putLong(timer);
+                        byte[] ackBytes = ack.array();
+                        DatagramPacket ackpack = new DatagramPacket(
+                                ackBytes, ackBytes.length, p.getAddress(), p.getPort()
+                        );
+                        socket.send(ackpack);
 
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-
-                int direction = bb.getInt();
-                int length = bb.getInt();
-
-                LinkedList<Point2D> snake = new LinkedList<>();
-
-                for(int i = 0; i < length; i++){
-                    int x = bb.getInt();
-                    int y = bb.getInt();
-                    snake.add(new Point2D(x, y));
-                }
-
-                Point2D peerEaten = new Point2D(bb.getDouble(), bb.getDouble());
-
-                int Allapples = bb.getInt();
-                HashSet<Point2D> peerApples = new HashSet<>();
-                for(int i = 0; i < Allapples; i++) {
-                    int x = bb.getInt();
-                    int y = bb.getInt();
-
-                    Point2D peerApple = new Point2D(x, y);
-                    if(!peerApple.equals(eatenApple)) {
-                        peerApples.add(peerApple);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
                     }
-                }
-                System.out.println("PEER APPLES: " + Arrays.toString(peerApples.toArray()));
-                // peer apples may have apples we have already seen...
-                System.out.println("Peer Ate: " + peerEaten.getX() + " " + peerEaten.getY());
 
-                apples.removeIf(a -> a.getX() == peerEaten.getX() && a.getY() == peerEaten.getY());;
+                    int direction = bb.getInt();
+                    int length = bb.getInt();
 
-                peerApples.forEach(apple -> {
-                    if(!apples.contains(apple)){
+                    LinkedList<Point2D> snake = new LinkedList<>();
+
+                    for (int i = 0; i < length; i++) {
+                        int x = bb.getInt();
+                        int y = bb.getInt();
+                        snake.add(new Point2D(x, y));
+                    }
+
+                    Point2D peerEaten = new Point2D(bb.getDouble(), bb.getDouble());
+
+                    int Allapples = bb.getInt();
+                    HashSet<Point2D> peerApples = new HashSet<>();
+                    for (int i = 0; i < Allapples; i++) {
+                        int x = bb.getInt();
+                        int y = bb.getInt();
+
+                        Point2D peerApple = new Point2D(x, y);
+                        if (!peerApple.equals(eatenApple)) {
+                            peerApples.add(peerApple);
+                        }
+                    }
+                    // peer apples may have apples we have already seen...
+
+                    apples.removeIf(a -> a.getX() == peerEaten.getX() && a.getY() == peerEaten.getY());
+
+                    peerApples.forEach(apple -> {
                         apples.add(apple);
-                    }
-                });
+                    });
 
-                int peerPort = p.getPort();
-                Direction otherDir = Direction.values()[direction];
+                    int peerPort = p.getPort();
+                    Direction otherDir = Direction.values()[direction];
 
-                peerDirections.put(peerPort, otherDir);
-                otherSnakes.put(peerPort, snake);
-                peerIps.put(peerPort, p.getAddress());
-                
-                updateGrid();
-                notifySubs();
+                    peerDirections.put(peerPort, otherDir);
+                    otherSnakes.put(peerPort, snake);
+                    peerIps.put(peerPort, p.getAddress());
+
+                    updateGrid();
+                    notifySubs();
+                } else if (messageType == 1) {
+                    // TODO: Ack receive behaviour
+                    long ackTime = bb.getLong();
+
+                    long rtt = System.currentTimeMillis() - ackTime;
+                    lastRtt = rtt;
+                    System.out.println("RTT From Peer:" + rtt);
+                }
+
             } catch (IOException e) {
                 throw new RuntimeException(e);
-            }
-        }
-    }
-
-    public void sendUIUpdates(Direction d){
-        this.direction = d;
-        sendUpdate();
-    }
-
-
-    private void ackListener() {
-        byte[] ackBuf = new byte[8];
-
-        while (true) {
-            try {
-                DatagramPacket ack = new DatagramPacket(ackBuf, ackBuf.length);
-                socket.receive(ack);
-
-                ByteBuffer bb = ByteBuffer.wrap(ack.getData());
-                long ackTime = bb.getLong();
-
-                long rtt = System.currentTimeMillis() - ackTime;
-                lastRtt = rtt;
-                System.out.println("RTT From Peer:" + rtt);
-
-            } catch (IOException e) {
-                System.out.println("failed to recieve" + e);
-                System.exit(1);
             }
         }
     }
@@ -364,8 +340,10 @@ public class Peer implements GameStateModel {
 
     @Override
     public void notifySubs() {
-        try{
-            Platform.runLater(() -> {subscriber.notified();});
+        try {
+            Platform.runLater(() -> {
+                subscriber.notified();
+            });
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -385,7 +363,7 @@ public class Peer implements GameStateModel {
     public void setDirection(int index, Direction d) {
         direction = d;
 
-        if(isDead){
+        if (isDead) {
             isDead = false;
             actuallyDead = false;
             mySnake = new LinkedList<>();
