@@ -1,5 +1,5 @@
 # 434-project
-## Trushank, Cameron
+## Cameron, Trushank Lakdawala
 
 This project will help show the difference between 3 common multiplayer game 
 networking implementations:
