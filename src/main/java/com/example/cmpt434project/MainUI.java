@@ -5,7 +5,7 @@ import javafx.scene.layout.StackPane;
 import java.util.List;
 
 public class MainUI extends StackPane {
-    MainUI(String mode, List<String> ips, List<Integer> ports){
+    MainUI(String mode, List<String> ips, List<Integer> ports) {
         // TODO get sockets
         View view;
         Controller controller;
@@ -13,7 +13,7 @@ public class MainUI extends StackPane {
         GameLoop gameLoop;
         System.out.println(mode);
 
-        switch(mode){
+        switch (mode) {
             case "server":
                 // setup server
                 Server server = new Server(ports.get(0));

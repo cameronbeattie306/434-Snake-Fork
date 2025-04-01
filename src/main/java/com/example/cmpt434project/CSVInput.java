@@ -8,7 +8,7 @@ import java.util.SimpleTimeZone;
 
 public class CSVInput {
 
-    private String fileName;
+    private final String fileName;
 
     public CSVInput() {
         String title = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
@@ -27,7 +27,7 @@ public class CSVInput {
 
     public void log(String mode, int numberOfPlayers, double rtt) {
 
-        try{
+        try {
 
             FileWriter writer = new FileWriter(fileName, true);
 

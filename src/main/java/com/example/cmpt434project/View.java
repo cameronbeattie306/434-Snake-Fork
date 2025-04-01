@@ -11,22 +11,22 @@ import javafx.util.Duration;
 
 public class View extends StackPane implements Subscriber {
     private GameStateModel model;
-    private Canvas canvas;
-    private GraphicsContext gc;
+    private final Canvas canvas;
+    private final GraphicsContext gc;
     private boolean gameOverDisplayed = false;
 
     public View() {
         this.canvas = new Canvas(800, 800);
         this.gc = canvas.getGraphicsContext2D();
 
-        Platform.runLater(()->{
+        Platform.runLater(() -> {
             canvas.requestFocus();
         });
 
         this.getChildren().add(canvas);
     }
 
-    public void setModel(GameStateModel m){
+    public void setModel(GameStateModel m) {
         this.model = m;
     }
 
@@ -42,7 +42,7 @@ public class View extends StackPane implements Subscriber {
         }
     }
 
-    public void setupEvents(Controller c){
+    public void setupEvents(Controller c) {
         canvas.setOnKeyPressed(c::handleKeyPressed);
     }
 

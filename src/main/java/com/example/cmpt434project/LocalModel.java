@@ -7,21 +7,19 @@ import java.util.LinkedList;
 import java.util.Random;
 
 public class LocalModel implements GameStateModel {
-    private Subscriber subscriber;
-
-    public Direction[] directions;
-    private boolean[] isAlive;
     private final int numPlayers = 2;
-    public Direction[] lastDirections;
-
     // Representation of the game board
     private final int gameW = 40;
     private final int gameH = 40;
-    private int[][] grid = new int[gameW][gameH];
+    public Direction[] directions;
+    public Direction[] lastDirections;
+    private Subscriber subscriber;
+    private final boolean[] isAlive;
+    private final int[][] grid = new int[gameW][gameH];
 
-    private LinkedList<Point2D>[] snakes;
-    private HashSet<Point2D> apples = new HashSet<>();
-    private Random random = new Random();
+    private final LinkedList<Point2D>[] snakes;
+    private final HashSet<Point2D> apples = new HashSet<>();
+    private final Random random = new Random();
 
     public LocalModel() {
         isAlive = new boolean[numPlayers];
@@ -111,9 +109,7 @@ public class LocalModel implements GameStateModel {
         HashSet<Point2D> occupiedPositions = new HashSet<>();
         HashSet<Integer> deadSnakes = new HashSet<>();
 
-        for(int i = 0; i < numPlayers; i++){
-            lastDirections[i] = directions[i];
-        }
+        System.arraycopy(directions, 0, lastDirections, 0, numPlayers);
 
         // Add all body segments of all snakes (alive or dead) to the occupied positions set
         for (int i = 0; i < numPlayers; i++) {
@@ -191,9 +187,6 @@ public class LocalModel implements GameStateModel {
         updateGrid();
         notifySubs();
     }
-
-
-
 
 
     public int[][] getGrid() {

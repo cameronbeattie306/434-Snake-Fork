@@ -15,27 +15,44 @@ public class Main extends Application {
 
     LinkedList<Integer> seenPorts = new LinkedList<>();
 
-    public void checkPort(String port){
-        try{
+    /*
+     * Args
+     *   mode: peer, client, server
+     *   port
+     *   port(s) to send to
+     */
+    public static void main(String[] args) {
+
+        // TODO actual input checking
+        if (args.length < 1) {
+            System.out.println("Usage: Main mode myPort <portsToConnect>");
+            System.out.println("Modes can be 'local', 'server', 'client', or 'peer'");
+        }
+
+        launch(args);
+    }
+
+    public void checkPort(String port) {
+        try {
             int numPort = Integer.parseInt(port);
-            if(numPort < 1024 || numPort > 65535){
+            if (numPort < 1024 || numPort > 65535) {
                 System.out.println("Ensure ports are between 1024 and 65535.");
                 System.out.println("If you are on the universities Linux machines" +
                         " please ensure ports are between 30000 and 40000");
                 System.exit(1);
             }
-            if(seenPorts.contains(numPort)){
+            if (seenPorts.contains(numPort)) {
                 System.out.println("You may not have duplicate ports.");
                 System.exit(1);
             }
             seenPorts.add(numPort);
-        } catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Error when parsing ports");
             System.exit(1);
         }
     }
 
-    public void checkIP(String ip){
+    public void checkIP(String ip) {
         try {
             InetAddress.getByName(ip); // Throws exception if invalid
         } catch (UnknownHostException e) {
@@ -52,25 +69,24 @@ public class Main extends Application {
 
         String mode = args.get(0);
 
-        switch(mode){
+        switch (mode) {
             case "peer":
-                if(args.size() < 4 || (args.size() - 2)  % 2 != 0){
+                if (args.size() < 4 || (args.size() - 2) % 2 != 0) {
                     System.out.println("Usage: ./run.sh peer myPort IP1 port1 ...");
                     System.exit(1);
                 }
-                for(int i = 1; i < args.size(); i++){
-                    if(i % 2 == 0){
+                for (int i = 1; i < args.size(); i++) {
+                    if (i % 2 == 0) {
                         checkIP(args.get(i));
                         ips.add(args.get(i));
-                    }
-                    else{
+                    } else {
                         checkPort(args.get(i));
                         ports.add(Integer.parseInt(args.get(i)));
                     }
                 }
                 break;
             case "client", "guest":
-                if(args.size() != 4){
+                if (args.size() != 4) {
                     System.out.println("Usage: ./run.sh " + mode + " myPort " +
                             (mode.equals("client") ? "serverIP serverPort" : "hostIP hostPort"));
                     System.exit(1);
@@ -88,7 +104,7 @@ public class Main extends Application {
                 ports.add(Integer.parseInt(args.get(3)));
                 break;
             case "server", "host":
-                if(args.size() != 2){
+                if (args.size() != 2) {
                     System.out.println("Usage: ./run.sh " + mode + " myPort");
                     System.exit(1);
                 }
@@ -109,25 +125,8 @@ public class Main extends Application {
         stage.setScene(scene);
 
         // if server, dont need to display
-        if(!mode.equals("server")){
+        if (!mode.equals("server")) {
             stage.show();
         }
-    }
-
-    /*
-    * Args
-    *   mode: peer, client, server
-    *   port
-    *   port(s) to send to
-    */
-    public static void main(String[] args) {
-
-        // TODO actual input checking
-        if(args.length < 1){
-            System.out.println("Usage: Main mode myPort <portsToConnect>");
-            System.out.println("Modes can be 'local', 'server', 'client', or 'peer'");
-        }
-
-        launch(args);
     }
 }

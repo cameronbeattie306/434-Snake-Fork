@@ -5,13 +5,13 @@ import javafx.scene.input.KeyEvent;
 
 public class Controller {
     GameStateModel model;
-    private boolean local;
+    private final boolean local;
 
-    Controller(boolean local){
+    Controller(boolean local) {
         this.local = local;
     }
 
-    public void setModel(GameStateModel model){
+    public void setModel(GameStateModel model) {
         this.model = model;
     }
 
