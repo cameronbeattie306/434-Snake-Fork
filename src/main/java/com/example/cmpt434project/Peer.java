@@ -13,30 +13,25 @@ public class Peer implements GameStateModel {
     int port;
     Direction direction;
     Direction lastDirection;
-
     DatagramSocket socket;
     byte[] buf;
-
     int[][] gameBoard = new int[40][40];
     Subscriber subscriber;
-
     LinkedList<Point2D> mySnake;
     HashMap<Integer, LinkedList<Point2D>> otherSnakes;
     HashMap<Integer, Direction> peerDirections;
     HashMap<Integer, InetAddress> peerIps;
     boolean isDead = false;
     boolean actuallyDead = false;
-
     List<Integer> peerPorts;
-
     Point2D eatenApple;
     HashSet<Point2D> apples;
     Random random;
     CSVInput csvLogger;
     long lastRtt;
-    // int numPeers = peerPorts.size();
     String mode = "Peer";
 
+    /*Constructor to start peer*/
     public Peer(int port, List<String> ips, List<Integer> ports) {
 
         this.port = port;
@@ -44,7 +39,7 @@ public class Peer implements GameStateModel {
         this.lastDirection = Direction.RIGHT;
 
         mySnake = new LinkedList<>();
-        mySnake.add(new Point2D(0, 0));
+        mySnake.add(new Point2D(0, 0)); //spawn every player in the corner
 
         otherSnakes = new HashMap<>();
         peerDirections = new HashMap<>();
@@ -62,7 +57,7 @@ public class Peer implements GameStateModel {
         } catch (SocketException e) {
             throw new RuntimeException(e);
         }
-
+        //get all the ips to put into a list
         for (int i = 0; i < ips.size(); i++) {
             try {
                 InetAddress ip = InetAddress.getByName(ips.get(i));
@@ -74,12 +69,13 @@ public class Peer implements GameStateModel {
         }
         spawnApple();
     }
-
+    /*Starts the peer functions to run*/
     public void start() {
         new Thread(this::peerListner).start();
         new Thread(this::runGameClock).start();
     }
 
+    /*A ticking game clock to update the state of the game and log results*/
     protected void runGameClock() {
         int timeInterval = 250;
         new Timer().scheduleAtFixedRate(new TimerTask() {
@@ -92,10 +88,12 @@ public class Peer implements GameStateModel {
         }, 0, timeInterval);
     }
 
+    /*A function to move the snakes*/
     private void move() {
         Point2D head = mySnake.getFirst();
         Point2D newHead = head;
 
+        //Updating snake location
         if (!isDead) {
             switch (direction) {
                 case LEFT:
@@ -139,6 +137,7 @@ public class Peer implements GameStateModel {
 
             mySnake.addFirst(newHead);
 
+            //Eat the apple, spawn another
             if (apples.contains(newHead)) {
                 apples.remove(newHead);
                 eatenApple = newHead;
@@ -147,19 +146,24 @@ public class Peer implements GameStateModel {
                 mySnake.removeLast();
             }
 
+            //everymove update the game
             updateGrid();
             notifySubs();
             lastDirection = direction;
         }
     }
 
+    /* This function updates the game grid
+    Gets location of the Peers snake
+    Gets Location of the peers apple
+     */
     public void updateGrid() {
         for (int i = 0; i < gameBoard.length; i++) {
             for (int j = 0; j < gameBoard[0].length; j++) {
                 gameBoard[i][j] = 0; // Reset to empty state
             }
         }
-
+        //get snake location
         for (int i = 0; i < mySnake.size(); i++) {
             Point2D p = mySnake.get(i);
             int x = (int) p.getX();
@@ -167,6 +171,7 @@ public class Peer implements GameStateModel {
             gameBoard[y][x] = port;
         }
 
+        //get other snakes locations
         for (Map.Entry<Integer, LinkedList<Point2D>> entry : otherSnakes.entrySet()) {
             LinkedList<Point2D> othaSnake = entry.getValue();
             for (int i = 0; i < othaSnake.size(); i++) {
@@ -176,7 +181,7 @@ public class Peer implements GameStateModel {
                 gameBoard[y][x] = entry.getKey();
             }
         }
-
+        //get the apple location
         for (Point2D apple : apples) {
             int x = (int) apple.getX();
             int y = (int) apple.getY();
@@ -184,6 +189,7 @@ public class Peer implements GameStateModel {
         }
     }
 
+    /*This function is to spawn the apple wherever needed*/
     protected void spawnApple() {
         int x, y;
         do {
@@ -196,6 +202,10 @@ public class Peer implements GameStateModel {
         sendUpdate();
     }
 
+    /*This function sends an update to ALL peers about
+    The direction of the snake and location
+    The acks to each peer
+     */
     void sendUpdate() {
         if (!actuallyDead) {
             ByteBuffer bb = ByteBuffer.allocate(2052);
@@ -220,12 +230,13 @@ public class Peer implements GameStateModel {
             }
 
             bb.putInt(apples.size()); // number of apples
-
+            //get apple location
             for (Point2D apple : apples) {
                 bb.putInt((int) apple.getX());
                 bb.putInt((int) apple.getY());
             }
 
+            //send the direction packet
             byte[] directions = bb.array();
             for (int i = 0; i < peerPorts.size(); i++) {
                 int portNum = peerPorts.get(i);
@@ -244,14 +255,20 @@ public class Peer implements GameStateModel {
         }
     }
 
+    /*This is a constant listener that is taking in
+    The snakes location from all peers
+    The acks of all the snakes
+     */
     private void peerListner() {
         byte[] info = new byte[2052];
 
         while (true) {
             try {
+                //recieve info
                 DatagramPacket p = new DatagramPacket(info, info.length);
                 socket.receive(p);
 
+                //recieve ack
                 ByteBuffer bb = ByteBuffer.wrap(p.getData());
                 int messageType = bb.getInt(); // did we receive an ack or normal message?
                 if (messageType == 0) {
@@ -272,6 +289,7 @@ public class Peer implements GameStateModel {
                         throw new RuntimeException(e);
                     }
 
+                    //get snake direction and location
                     int direction = bb.getInt();
                     int length = bb.getInt();
 
@@ -285,6 +303,7 @@ public class Peer implements GameStateModel {
 
                     Point2D peerEaten = new Point2D(bb.getDouble(), bb.getDouble());
 
+                    //apple location being recieved
                     int Allapples = bb.getInt();
                     HashSet<Point2D> peerApples = new HashSet<>();
                     for (int i = 0; i < Allapples; i++) {
@@ -307,6 +326,7 @@ public class Peer implements GameStateModel {
                     int peerPort = p.getPort();
                     Direction otherDir = Direction.values()[direction];
 
+                    //update lists and game states
                     peerDirections.put(peerPort, otherDir);
                     otherSnakes.put(peerPort, snake);
                     peerIps.put(peerPort, p.getAddress());
