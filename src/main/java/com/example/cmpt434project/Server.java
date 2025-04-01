@@ -42,7 +42,7 @@ public class Server {
         isAlive = new HashMap<>();
         ips = new HashMap<>();
         shouldRespawn = new HashMap<>();
-        csvLogger = new CSVInput();
+        csvLogger = new CSVInput("Server-" + port);
 
         spawnApple();
     }

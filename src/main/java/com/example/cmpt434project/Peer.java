@@ -54,7 +54,7 @@ public class Peer implements GameStateModel {
         apples = new HashSet<>();
         random = new Random(4);
 
-        csvLogger = new CSVInput();
+        csvLogger = new CSVInput("Peer-" + port);
 
         try {
             socket = new DatagramSocket(port);

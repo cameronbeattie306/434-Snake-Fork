@@ -22,8 +22,8 @@ based on other players direction.
 
 # Set-Up
 ## Javafx Install
-Download the tar from 
-https://java.net/javafx21/
+Download the tar from
+https://jdk.java.net/javafx21/
 
 Once the tar is downloaded, untar it with 
 ```shell

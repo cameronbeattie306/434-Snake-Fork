@@ -10,8 +10,8 @@ public class CSVInput {
 
     private final String fileName;
 
-    public CSVInput() {
-        String title = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+    public CSVInput(String title) {
+        title = title +"-" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
         this.fileName = title + ".csv";
 
 

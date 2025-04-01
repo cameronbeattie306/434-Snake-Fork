@@ -25,7 +25,7 @@ public class Client implements GameStateModel {
     public Client(int port, String ip, int serverPort) {
         this.port = port;
         this.serverPort = serverPort;
-        this.csvLogger = new CSVInput();
+        this.csvLogger = new CSVInput("Client-" + port);
 
         direction = Direction.RIGHT;
 
