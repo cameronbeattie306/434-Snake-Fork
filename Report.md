@@ -1,8 +1,8 @@
 # Performance
-- To gauge performance of the 3 modes of multiplayer we looked at, we measured the time from sending a packet to 
-- receiving the ack for that packet to get an estimate of RTT.
-- We expect RTT to be high for the Server and Host as there is a large amount of data being sent. 
-Meanwhile, we expect a shorter RTT for the client, guest, and peer due to the lower amount of data being sent.
+To evaluate performance of the three multiplayer network architectures we looked at, we measured the round-trip time 
+(RTT), defined as the time from sending a packet to receiving an acknowledgment. We expected RTT to be higher for the 
+Server and Host due to the larger amount of data being transmitted, while lower RTT was anticipated for Clients, Guests,
+and Peers, which handle less data.
 
 ![RTT.png](RTT.png)
 ## Client Server Performance
@@ -28,6 +28,8 @@ Meanwhile, we expect a shorter RTT for the client, guest, and peer due to the lo
 - In this case, peers sent their snake direction and location to all other peers. Each peer was responsible for 
 maintaining their own understanding of the state of the game.
   - This led to some interesting synchronization issues which will be talked about in the Readme.md.
+- Peers sent their *location* along with their direction to reduce synchronization issues. Clients and Guests did not 
+have this issue because the Server or Host kept track of their location.
 - Overall, the mean RTT time from distributed peer to peer was **1.232ms** with 3 players after removing 
 outliers caused on first packet.
 - Interestingly, this is the highest RTT out of all the implementations. 
@@ -46,9 +48,10 @@ solved, or left as a limitation.
     - To solve this we sent new packets specifically when apples were eaten or created. This implementation still has 
     bugs when apples are eaten. Sometimes a peer would eat an apple and tell other peers, but a race condition caused by 
     desync issues prevented that apple from entering the zeitgeist of the peers.
-    - These sync issues could be resolved with more advanced techniques such as using jitter to sync game clocks between 
-    peers, and by using a form of consistency checking.
-      - This would result in losing some of the theoretical gains of distributed peer to peer (limited network traffic).
+  - Another issue included non-aligned game clocks. Each peer had their own game clock
+- These sync issues could be resolved with more advanced techniques such as using jitter to sync game clocks between 
+peers, and by using a form of consistency checking.
+  - This would result in losing some of the theoretical gains of distributed peer to peer (limited network traffic)
 ## Unprecise Timing
 - The `System.currentTimeMillis()` call had limited precision. We could not record fractions of milliseconds, 
 and therefore had a small amount of precision in our data. Most recorded RTT times were 0, 1, or 2 ms.
