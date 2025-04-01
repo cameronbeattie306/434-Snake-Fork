@@ -1,5 +1,0 @@
-# Set JavaFX path
-$JavaFXPath = "javafx-sdk-24/lib"
-
-# Run the JavaFX application with arguments
-java --module-path $JavaFXPath --add-modules ALL-MODULE-PATH -cp . com.example.cmpt434project.Main @args
