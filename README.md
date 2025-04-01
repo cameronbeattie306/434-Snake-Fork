@@ -109,6 +109,28 @@ Use the `./run.sh` script to run the program with command line arguments on Linu
 
 # Input Checking
 
+- Input checking for this program is interesting because each mode has different behaviour and requires different arguments.
+- First we ensure there is at least 1 argument (local has no other command line args)
+- When the mode is peer, we expect the following
+  - at least 4 arguments: peer, my port, peerIP, peerPort
+  - We check ports and IPs, which we will describe later.
+  - We ensure there is the correct number of arguments ((args-2)%2 == 0)
+    - this essentially just ensures there is correct IP port pairing.
+- When the mode is client or guest, we expect the following:
+  - 3 arguments: mode, my port, server/host IP, server/host port
+- when the mode is host or server we expect the following:
+  - 2 arguments: mode myIP
+
+## Port Checking
+
+- For each port, we ensure they have not been seen before (you cannot have duplicate ports in the program), and ports must be between 1024 and 65535.
+- Because this works on both windows and the campus linux machines, we did not limit ports to between 30000 and 40000.
+
+## IP checking
+
+- We use InetAddress.getByName() to ensure the IP provided is reachable.
+- When an invalid port and IP pair is given, the program's catch blocks catch the error and provide meaningfull error messages.
+
 # Characteristic and Limitations
 
 ## Client/Server

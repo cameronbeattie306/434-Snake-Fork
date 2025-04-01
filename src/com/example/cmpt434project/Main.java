@@ -25,7 +25,7 @@ public class Main extends Application {
 
         // TODO actual input checking
         if (args.length < 1) {
-            System.out.println("Usage: Main mode myPort <portsToConnect>");
+            System.out.println("Usage: ./run.sh mode ...");
             System.out.println("Modes can be 'local', 'server', 'client', or 'peer'");
         }
 
