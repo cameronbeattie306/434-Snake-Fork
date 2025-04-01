@@ -34,10 +34,7 @@ public class Client implements GameStateModel {
         try {
             mysocket = new DatagramSocket(port);
             ip = InetAddress.getByName(stringIP);
-
-
             buf = new byte[1024];
-
             receive = new byte[gameH * gameW * 4];
 
         } catch (SocketException e) {
@@ -50,9 +47,7 @@ public class Client implements GameStateModel {
             System.out.println("Exception thrown in setupSockets: " + e);
             System.exit(1);
         }
-
     }
-
 
     /* Receives from server in a loop and updates the game board */
     private void receiveFromServer() {
@@ -112,6 +107,8 @@ public class Client implements GameStateModel {
             int cols = grid[0].length;
 
             ByteBuffer buffer = ByteBuffer.wrap(receive);
+            int type = buffer.getInt();
+            long timer = buffer.getLong();
 
             for (int i = 0; i < rows; i++) {
                 for (int j = 0; j < cols; j++) {

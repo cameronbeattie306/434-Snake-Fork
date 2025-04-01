@@ -163,9 +163,11 @@ public class Server {
     // sends game state to clients
     public void notifyClients() {
         /* need to send byte array of grid to each port */
-        byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4];
+        byte[] sendBytes = new byte[gameBoard.length * gameBoard[0].length * 4 + 12];
 
         ByteBuffer buffer = ByteBuffer.wrap(sendBytes);
+        buffer.putInt(0); // normal message
+        buffer.putLong(System.currentTimeMillis()); // current time
         for (int[] row : gameBoard) {
             for (int value : row) {
                 buffer.putInt(value);
