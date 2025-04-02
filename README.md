@@ -174,7 +174,30 @@ Use the `./run.sh` script to run the program with command line arguments on Linu
 - This architecture sends an ack everytime the peer sends an update for its directions.
 - So it is always sending an ack to all the surrounding Peers.
 - It is then always accepting the acks from a listener from all peers and comparing system time in milliseconds now to get the RTT.
+- Each peer always sends to one another when an apple is eaten and when an apple is created
 
+# Program Architecture 
+- We used Model View Controller as the style of design for this game as it the well known to us and effective at creating games like this.
+### Model
+- Handles the game state such as the grid, apple and snake positions. Using a shared GameStateModel interface
+### View
+- The view is done by View.java using JavaFX as it updates the model and redraws it after listening to updates
+### Controller 
+- Handles input from the user and updates the models direction
+### Threading 
+- Networking Threads
+  - Receiving updates and listening to packets were threads that began at state of execution in every protocol.  
+- Game Loop
+  - To update logic, along with the game tick were done using a thread that ran a timer every .250 seconds
+- JavaFX UI Thread
+  - Thread called Platform.runLater() was used to sync updates to the view 
+
+
+# Network Communication Protocol: User Datagram Protocol (UDP)
+- All of the network traffic in this project uses UDP for low-latency communication
+- The traffic being sent using UDP included: Snake Position + Directions, Apple Creation + Consumption, ACK receiving and sending 
+- We use ByteBuffer in all the protocols to send all of our data. We used it because it would send data in a serialized compact binary form before being sent
+- Making sure that our primitive data types were being sent in a binary format which makes it quite speedy for sending/receiving
 # Successes & Challenges
 
 ## Client/Server
@@ -196,7 +219,7 @@ Use the `./run.sh` script to run the program with command line arguments on Linu
 - Sometimes snake directions would not be inputted as quickly.
 - At times another apple would spawn in if a new player joined or the apple would disappear altogether making the game more like square instead of snake!
 
-## Overal
+## Overall
 
 - We believe we mostly successfully implemented and investigated these 3 architectures. We have a better understanding of the networking implications and know more about the difficulties of distributed peer to peer systems. With more time and more experience programming in these architectures, we believe we could fully complete the peer to peer implementation making use of synchronization strategies to maintain a consistent game state.
 
